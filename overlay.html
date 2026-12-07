@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- NC BLAST overlay.html | last updated: 2026-11-11a | retired flags 1008, 1009, 1011, 1020, 1022-1026, 1028-1030 (the stream overlay features are now permanent; old code paths removed) | previous: 2026-11-10a | retired flags 1007, 1010, 1018, 1019, 1021 (the new scoreboard, stage layout and post-battle graphic are now permanent; ?ff=-1021 no longer brings back the old look) | previous: 2026-11-03w | thin yellow border on all four sides of the scoreboard and the graphic (seam stays 2px); Dynamic wide also re-sides a graphic that is already showing | previous: 2026-11-03v | Dynamic wide (graphic comes out on the battle winner side), Review mode for Test fire (skips the finish text, graphic stays until clicked again or replaced) | previous: 2026-11-03u | Final Battle without round line, new SET POINT 3-3 (no shaking) for 3-3 in earlier sets, winner set score green, round count only on Matches Pending / Winner / Upset Alert | previous: 2026-11-03t | winner graphic in the winner colour with white outlined text; Match point: (colon, no exclamation, no round line); NEXT BATTLE line larger, shrinks only if it does not fit | previous: 2026-11-03s | Matchup Stats: Battle Win and PPB on one row (green above 50% / above 0, red below), favorite shown as the blade name (full combo if both blades match), bigger NEXT BATTLE line | previous: 2026-11-03r | Matchup Stats redesigned: NEXT BATTLE: [P1 combo] vs [P2 combo], the combo with the higher PPB, Battle Win %, PPB with the sample size on the right | previous: 2026-11-03q | the graphic wipes its text once hidden behind the scoreboard and the next one is fully set up (finish layer on, no fade) before it slides out | previous: 2026-11-03p | flag 1026 fix: the general graphic is picked 3 s after the finish (when the lookups have arrived) instead of at the instant of the finish; Currently Playing also reads the other channels from the database Worker; &debug=1 shows why Currently Playing / Matchup were skipped | previous: 2026-11-03o | flag 1026: Matchup Stats graphic; Test fire builds from the real match (E-codes when data is missing); Clear graphic memory button | previous: 2026-11-03n | flag 1025: real battles also arrive through the database Worker (not delayed), duplicates and older late arrivals are ignored | previous: 2026-11-03m | &debug=1 on the link shows a timing readout | previous: 2026-11-03l | OBS no longer lags: waits run on a background-worker clock (browsers slow normal timers on pages they think are hidden) and a backup check every 4 s catches a stuck long-poll | previous: 2026-11-03k | flag 1024: Upset Alert + Currently Playing graphics, Test fire also plays in OBS (relayed by the Worker), Worker settings read every 3 s | previous: 2026-11-03j | settings live on the database Worker (/overlay-config) so the plain link ?slot=N works in OBS and the browser; settings panel needs the password once per device | previous: 2026-11-03i | one link: the panel rewrites the address bar so the tab link is the OBS link | previous: 2026-11-03h | Settings panel is always on screen in a normal browser tab and is never built inside OBS (OBS shows only the scoreboard/graphics; in OBS the link decides shape/side/board/gfx); panel shows a "Copy link" line | previous: 2026-11-03g | Matches Pending text white, Settings button always visible (?settings=0 hides it), Settings has a Test fire button for each graphic | previous: 2026-11-03f | graphic-pool-stage-1 (flag 1023: after the finish text ONE general graphic is picked from an ordered list: Match Winner at match end, Final Battle (shaking text), Match Point, Match Context once per match, then the basic pool which takes turns - for now Matches Pending only) | previous: 2026-11-03e | records-graphic (flag 1022: after a finish the finish text shows 3 seconds, fades away, then a general graphic with the round and each player's match record shows for the gear's General graphic seconds, default 5) | previous: 2026-11-03d | yellow seam line between scoreboard and graphic (wide shape) | previous: 2026-11-03c | Settings button always visible in a normal browser (hover-only inside OBS) | previous: 2026-11-03b | old drag editor removed, ?x= ?y= ?s= ?edit=1 no longer move or scale (OBS decides), gear choices win over link values | previous: 2026-11-03a | blank-source fix: new look is on inside the page itself (old cached flags.js can no longer hide it), source size re-checked every second | previous: 2026-11-02g | editor info text shows the full OBS source size of the chosen shape | previous: 2026-11-02f | gear panel shows the OBS source sizes for wide and tall and checks the current source | previous: 2026-11-02e | static channel links: overlay fills its OBS source, settings gear (hover top-left corner) saved per channel, flag 1021 on by default | previous: 2026-11-02d | flag 1021 space shapes (wide / tall) the organizer drags and scales in edit mode, scoreboard slides aside and a 5-second post-battle graphic comes out from behind it | previous: 2026-11-02c edit-mode width switch (add ?edit=1 to the link: pick the mock's size, one third, or 40%; remembered per OBS source) | previous: 2026-11-02b flag 1019 update: set dots coloured by who won each set (judge app sends setWinners, flag 1020) and a "Pending Match..." notice when there is no match data | previous: 2026-11-02 flag 1019 new scoreboard look (from the Claude Design mock-up, 640x162, own block #board, needs the stage layout which 1019 turns on by itself) | previous: 2026-11-01 flag 1018 stage layout: fixed 1920x1080 stage, scoreboard centered at the bottom (default 40% of the width), no drag/resize, card scaled once instead of twice | previous: 2026-07-18 combo desync fixed (next combo pushed on score); ?fullscreen=1 param for full 1920x1080 canvas mode -->
+<!-- NC BLAST overlay.html | last updated: 2026-12-07a | new "Test mode" tab in the Settings panel: a practice match (names, points, set wins, finishes, penalties, deck order, graphics) that runs only in the tab and is not connected to the channel | previous: 2026-11-11a | retired flags 1008, 1009, 1011, 1020, 1022-1026, 1028-1030 (the stream overlay features are now permanent; old code paths removed) | previous: 2026-11-10a | retired flags 1007, 1010, 1018, 1019, 1021 (the new scoreboard, stage layout and post-battle graphic are now permanent; ?ff=-1021 no longer brings back the old look) | previous: 2026-11-03w | thin yellow border on all four sides of the scoreboard and the graphic (seam stays 2px); Dynamic wide also re-sides a graphic that is already showing | previous: 2026-11-03v | Dynamic wide (graphic comes out on the battle winner side), Review mode for Test fire (skips the finish text, graphic stays until clicked again or replaced) | previous: 2026-11-03u | Final Battle without round line, new SET POINT 3-3 (no shaking) for 3-3 in earlier sets, winner set score green, round count only on Matches Pending / Winner / Upset Alert | previous: 2026-11-03t | winner graphic in the winner colour with white outlined text; Match point: (colon, no exclamation, no round line); NEXT BATTLE line larger, shrinks only if it does not fit | previous: 2026-11-03s | Matchup Stats: Battle Win and PPB on one row (green above 50% / above 0, red below), favorite shown as the blade name (full combo if both blades match), bigger NEXT BATTLE line | previous: 2026-11-03r | Matchup Stats redesigned: NEXT BATTLE: [P1 combo] vs [P2 combo], the combo with the higher PPB, Battle Win %, PPB with the sample size on the right | previous: 2026-11-03q | the graphic wipes its text once hidden behind the scoreboard and the next one is fully set up (finish layer on, no fade) before it slides out | previous: 2026-11-03p | flag 1026 fix: the general graphic is picked 3 s after the finish (when the lookups have arrived) instead of at the instant of the finish; Currently Playing also reads the other channels from the database Worker; &debug=1 shows why Currently Playing / Matchup were skipped | previous: 2026-11-03o | flag 1026: Matchup Stats graphic; Test fire builds from the real match (E-codes when data is missing); Clear graphic memory button | previous: 2026-11-03n | flag 1025: real battles also arrive through the database Worker (not delayed), duplicates and older late arrivals are ignored | previous: 2026-11-03m | &debug=1 on the link shows a timing readout | previous: 2026-11-03l | OBS no longer lags: waits run on a background-worker clock (browsers slow normal timers on pages they think are hidden) and a backup check every 4 s catches a stuck long-poll | previous: 2026-11-03k | flag 1024: Upset Alert + Currently Playing graphics, Test fire also plays in OBS (relayed by the Worker), Worker settings read every 3 s | previous: 2026-11-03j | settings live on the database Worker (/overlay-config) so the plain link ?slot=N works in OBS and the browser; settings panel needs the password once per device | previous: 2026-11-03i | one link: the panel rewrites the address bar so the tab link is the OBS link | previous: 2026-11-03h | Settings panel is always on screen in a normal browser tab and is never built inside OBS (OBS shows only the scoreboard/graphics; in OBS the link decides shape/side/board/gfx); panel shows a "Copy link" line | previous: 2026-11-03g | Matches Pending text white, Settings button always visible (?settings=0 hides it), Settings has a Test fire button for each graphic | previous: 2026-11-03f | graphic-pool-stage-1 (flag 1023: after the finish text ONE general graphic is picked from an ordered list: Match Winner at match end, Final Battle (shaking text), Match Point, Match Context once per match, then the basic pool which takes turns - for now Matches Pending only) | previous: 2026-11-03e | records-graphic (flag 1022: after a finish the finish text shows 3 seconds, fades away, then a general graphic with the round and each player's match record shows for the gear's General graphic seconds, default 5) | previous: 2026-11-03d | yellow seam line between scoreboard and graphic (wide shape) | previous: 2026-11-03c | Settings button always visible in a normal browser (hover-only inside OBS) | previous: 2026-11-03b | old drag editor removed, ?x= ?y= ?s= ?edit=1 no longer move or scale (OBS decides), gear choices win over link values | previous: 2026-11-03a | blank-source fix: new look is on inside the page itself (old cached flags.js can no longer hide it), source size re-checked every second | previous: 2026-11-02g | editor info text shows the full OBS source size of the chosen shape | previous: 2026-11-02f | gear panel shows the OBS source sizes for wide and tall and checks the current source | previous: 2026-11-02e | static channel links: overlay fills its OBS source, settings gear (hover top-left corner) saved per channel, flag 1021 on by default | previous: 2026-11-02d | flag 1021 space shapes (wide / tall) the organizer drags and scales in edit mode, scoreboard slides aside and a 5-second post-battle graphic comes out from behind it | previous: 2026-11-02c edit-mode width switch (add ?edit=1 to the link: pick the mock's size, one third, or 40%; remembered per OBS source) | previous: 2026-11-02b flag 1019 update: set dots coloured by who won each set (judge app sends setWinners, flag 1020) and a "Pending Match..." notice when there is no match data | previous: 2026-11-02 flag 1019 new scoreboard look (from the Claude Design mock-up, 640x162, own block #board, needs the stage layout which 1019 turns on by itself) | previous: 2026-11-01 flag 1018 stage layout: fixed 1920x1080 stage, scoreboard centered at the bottom (default 40% of the width), no drag/resize, card scaled once instead of twice | previous: 2026-07-18 combo desync fixed (next combo pushed on score); ?fullscreen=1 param for full 1920x1080 canvas mode -->
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -2123,6 +2123,7 @@ function showBoardFlash(type, scorerIdx, p1Name, p2Name) {
 
 // ── RENDER STATE ──────────────────────────────────────────────────
 function renderState(state, prevState) {
+  if (TEST.on && !TEST.drawing) return;   // test mode: the channel is ignored
   if (!state && SPACE && EDIT_MODE) state = DEMO_STATE;   // edit mode with no real match: show a demo so there is something to look at
   // Standby panel (between rounds) takes over the whole space; any ordinary state ends it (a test fire is left alone).
   if (SPACE && state && state.standby && typeof state.standby === "object") { showStandby(state); return; }
@@ -2269,6 +2270,7 @@ function takeOverlayData(data, src) {
     if (key === newestKey && ts <= newestTs) return false;   // already on screen (or something newer is)
     newestTs = ts; newestKey = key;
   }
+  if (TEST.on) { TEST.live = st; return false; }   // test mode: remember the newest real match, draw it when the test ends
   const prev = lastState;
   lastState = st;
   lastSource = src || "kv";
@@ -2564,6 +2566,265 @@ async function fireTest(kind) {
   showGfx({ head: "Set 2 \u00b7 2\u20133", type: "Xtreme", pts: "+3", who: "Leaf scores", combo: "Shark Scale \u00b7 3-60 \u00b7 Narrow", idx: testIdx,
     info: g.info || null, card: g.card || null, review });
 }
+// ── TEST MODE (the "Test mode" tab of the Settings panel) ───────────────────────────────────────────────────
+// A practice match that lives only inside this browser tab. While it is on, this page ignores everything the channel sends
+// (renderState and takeOverlayData are blocked unless the test is drawing), sends nothing to the Workers, and keeps its own
+// "already shown" memory. Leaving the tab puts the channel's settings, memory and the latest real match back.
+// The test builds the same kind of state the judge app sends (see pushOverlay in judge-match.js) and feeds it through renderState,
+// so finishes, flashes and post-battle graphics behave exactly like a real match.
+const TEST = { on: false, drawing: false, m: null, st: null, live: undefined, keep: null };
+const TEST_COMBOS = [
+  { blade: "Shark Scale", ratchet: "3-60", bit: "Narrow" }, { blade: "Wizard Rod", ratchet: "5-60", bit: "Hexa" },
+  { blade: "Dran Sword", ratchet: "3-60", bit: "Needle" }, { blade: "Phoenix Wing", ratchet: "9-60", bit: "Rush" },
+  { blade: "Cobalt Dragoon", ratchet: "2-60", bit: "Elevate" }, { blade: "Hover Wyvern", ratchet: "5-60", bit: "Orb" },
+  { blade: "Golem Rock", ratchet: "1-60", bit: "Low Rush" }, { blade: "Silver Wolf", ratchet: "3-60", bit: "Kick" },
+  { blade: "Aero Pegasus", ratchet: "7-60", bit: "Point" }, { blade: "Clock Mirage", ratchet: "4-60", bit: "Free Ball" },
+  { blade: "Knight Shield", ratchet: "3-80", bit: "Level" }, { blade: "Leon Claw", ratchet: "5-60", bit: "Flat" },
+  { blade: "Unicorn Sting", ratchet: "5-60", bit: "Ball" }, { blade: "Tyranno Beat", ratchet: "3-70", bit: "Rush" }
+];
+function testDeck() {
+  const pool = TEST_COMBOS.slice(), out = [];
+  while (out.length < 3) out.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+  return out;
+}
+function testComboText(c) { return c ? [c.blade, c.ratchet, c.bit].filter(Boolean).join(" ") : ""; }
+// Fresh match. keep = names and rules to carry over.
+function testNewMatch(keep) {
+  const o = keep || {};
+  TEST.m = { p1: o.p1 != null ? o.p1 : "Player 1", p2: o.p2 != null ? o.p2 : "Player 2", need: o.need || 2, limit: o.limit != null ? o.limit : 4,
+    swapped: !!o.swapped, upset: !!o.upset,
+    pts: [0, 0], sets: [0, 0], winners: [], curSet: 1, over: false, hold: false, next: false, battles: 0, n: 0, strikes: [0, 0],
+    deck: null, d1: testDeck(), d2: testDeck() };
+}
+// The state the judge app would send right now. extra = lastFinish for a scored battle (left out for plain edits: no flash, no graphic).
+function testBuild(extra) {
+  const m = TEST.m, ci = m.hold ? null : m.n % 3;
+  const combo = (d, i) => (i == null || !d[i] ? null : { blade: d[i].blade, ratchet: d[i].ratchet, bit: d[i].bit });
+  const st = {
+    p1: m.p1, p2: m.p2, p1Side: "", p2Side: "", pts: m.pts.slice(), sets: m.sets.slice(), curSet: m.curSet, setsNeeded: m.need, pointLimit: m.limit,
+    tournamentName: "Test mode", judge: "", challongeMatchId: "test-match", matchOver: m.over, comboHistory: [],
+    p1ActiveCombo: combo(m.d1, ci), p2ActiveCombo: combo(m.d2, ci), swapped: m.swapped,
+    records: { label: "Swiss Round 1", p1: [1, 0], p2: [0, 1], known: true, swiss: true, pending: 4 },
+    battleCount: m.battles, sentAt: Date.now(), slug: "",
+    upsets: m.upset ? [{ id: "test-upset", w: "Player 9", l: "Seed 2 Blader", ws: 9, ls: 2, sc: "2-1", st: "B" }] : [],
+    setWinners: m.winners.slice()
+  };
+  if (m.deck && !m.over) st.deckOrder = { id: m.deck, shuf: 1 + Math.floor(m.n / 3), p1: m.d1.map(c => Object.assign({}, c)), p2: m.d2.map(c => Object.assign({}, c)) };
+  return Object.assign(st, extra || {});
+}
+// Draws a test state through the normal path. prev decides whether the score pops and the finish flash plays.
+function testPush(st, prev) {
+  TEST.st = st; lastState = st;
+  matchupPrefetch(st);
+  TEST.drawing = true;
+  try { renderState(st, prev); } finally { TEST.drawing = false; }
+}
+function testEdit() { testPush(testBuild(), TEST.st); }
+// After the sets or the rules were changed by hand: match over? which set is it? combos on hold?
+function testSync() {
+  const m = TEST.m;
+  m.over = m.sets[0] >= m.need || m.sets[1] >= m.need;
+  m.curSet = m.over ? Math.max(1, m.sets[0] + m.sets[1]) : m.sets[0] + m.sets[1] + 1;
+  m.hold = m.over; m.next = false;
+}
+function testNextSet(quiet) {
+  const m = TEST.m;
+  m.pts = [0, 0]; m.curSet = m.sets[0] + m.sets[1] + 1; m.n = 0; m.hold = false; m.next = false; m.strikes = [0, 0]; m.deck = null;
+  if (!quiet) testEdit();
+}
+// idx = the player who gets the points. type = SPF OVR BST XTR LER OF2 OF3 (same codes and values as the judge app).
+function testFinish(idx, type) {
+  const m = TEST.m;
+  if (m.over) return false;
+  if (m.next) testNextSet(true);
+  const prev = TEST.st;
+  m.strikes = [0, 0]; m.deck = null;
+  m.pts[idx] += FIN_POINTS[type]; m.battles++;
+  if (type !== "LER") m.n++;   // a launch error point does not advance the combos
+  if (m.limit > 0 && m.pts[idx] >= m.limit) {
+    m.sets[idx]++; m.winners.push(idx); m.hold = true;
+    if (m.sets[idx] >= m.need) m.over = true; else m.next = true;
+  }
+  testPush(testBuild({ lastFinish: { type, scorerIdx: idx } }), prev);
+  return true;
+}
+// offender = the player who made the mistake. Launch error: first one is a strike, the second gives the opponent a point.
+function testPenalty(offender, type) {
+  const m = TEST.m;
+  if (m.over) return false;
+  if (type === "LER") {
+    if (m.strikes[offender] === 0) {
+      const prev = TEST.st;
+      if (m.next) testNextSet(true);
+      m.strikes[offender] = 1;
+      testPush(testBuild({ lastFinish: { type: "LER-STRIKE", scorerIdx: offender } }), prev);
+      return true;
+    }
+    return testFinish(1 - offender, "LER");
+  }
+  return testFinish(1 - offender, type);
+}
+function testSetWins(i, d) {
+  const m = TEST.m;
+  if (d > 0) { m.sets[i]++; m.winners.push(i); }
+  else if (m.sets[i] > 0) { m.sets[i]--; const k = m.winners.lastIndexOf(i); if (k >= 0) m.winners.splice(k, 1); }
+  else return;
+  testSync(); testEdit();
+}
+function testEnter() {
+  if (TEST.on) return;
+  TEST.keep = { state: lastState, space: Object.assign({}, space), mem: JSON.parse(JSON.stringify(POOL_MEM)), deckId: lastDeckId, gfxSide, gfxAlt };
+  try { TEST.keep.upsets = localStorage.getItem(UPSET_KEY); } catch (e) { TEST.keep.upsets = null; }
+  TEST.live = undefined;
+  TEST.on = true;
+  resetPoolMemory();   // the test starts with its own empty memory (the channel's is put back on exit)
+  if (sbOn) hideStandby();
+  hideGfx();
+  testNewMatch();
+  testPush(testBuild(), null);
+}
+function testExit() {
+  if (!TEST.on) return;
+  const k = TEST.keep;
+  TEST.on = false;
+  hideGfx();
+  Object.assign(space, k.space);
+  Object.keys(POOL_MEM).forEach(key => { delete POOL_MEM[key]; });
+  Object.assign(POOL_MEM, k.mem);
+  try { if (k.upsets == null) localStorage.removeItem(UPSET_KEY); else localStorage.setItem(UPSET_KEY, k.upsets); } catch (e) {}
+  lastDeckId = k.deckId;
+  const live = TEST.live !== undefined ? TEST.live : k.state;   // the newest real match that arrived meanwhile, if any
+  lastState = live || null; TEST.st = null;
+  TEST.drawing = true;
+  try { renderState(lastState, null); } finally { TEST.drawing = false; }
+  if (lastState) matchupPrefetch(lastState);
+  applyTransform();
+}
+// The tab's controls. Returns the box to put in the Settings panel.
+function buildTestTab(mk, BTN) {
+  const box = mk("div", "display:none;flex-basis:100%;flex-wrap:wrap;align-items:center;gap:8px 18px;");
+  const painters = [];
+  const paint = () => painters.forEach(f => f());
+  const row = () => { const r = mk("div", "display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;flex-basis:100%;"); box.appendChild(r); return r; };
+  const note = t => mk("span", "opacity:0.7;text-transform:none;letter-spacing:0.02em;font-weight:500;", t);
+  const btn = (parent, text, fn, css) => { const b = mk("button", BTN + (css || ""), text); b.onclick = () => { fn(); paint(); }; parent.appendChild(b); return b; };
+  const seg = (parent, title, items, get, set) => {
+    const w = mk("div", "display:flex;align-items:center;gap:6px;"); w.appendChild(mk("span", "opacity:0.7;", title));
+    const bs = items.map(([text, v]) => { const b = mk("button", BTN, text); b.onclick = () => { set(v); paint(); }; w.appendChild(b); return [b, v]; });
+    painters.push(() => bs.forEach(([b, v]) => { const on = get() === v; b.style.background = on ? "#FFD400" : "transparent"; b.style.color = on ? "#080C14" : "#F0F4FF"; }));
+    parent.appendChild(w);
+  };
+  const toggle = (parent, title, get, set) => {
+    const b = mk("button", BTN); b.onclick = () => { set(!get()); paint(); }; parent.appendChild(b);
+    painters.push(() => { const on = get(); b.textContent = title + ": " + (on ? "ON" : "OFF"); b.style.background = on ? "#7CE38B" : "transparent"; b.style.color = on ? "#080C14" : "#F0F4FF"; });
+  };
+  const stepper = (parent, title, color, get, change) => {
+    const w = mk("div", "display:flex;align-items:center;gap:4px;");
+    w.appendChild(mk("span", "color:" + color + ";", title));
+    const val = mk("span", "min-width:22px;text-align:center;font-size:18px;color:#fff;");
+    const minus = mk("button", BTN + "padding:2px 9px;", "−"), plus = mk("button", BTN + "padding:2px 9px;", "+");
+    minus.onclick = () => { change(-1); paint(); }; plus.onclick = () => { change(1); paint(); };
+    w.appendChild(minus); w.appendChild(val); w.appendChild(plus);
+    painters.push(() => { val.textContent = String(get()); });
+    parent.appendChild(w);
+  };
+  const name = i => (TEST.m ? (i === 0 ? TEST.m.p1 : TEST.m.p2) : "") || "Player " + (i + 1);
+  const P = [BD_P1, BD_P2];
+
+  // 1. banner + match buttons
+  let r = row();
+  r.appendChild(mk("span", "background:#FF7A00;color:#080C14;padding:3px 10px;border-radius:6px;", "Test mode"));
+  r.appendChild(note("Practice match in this tab only: nothing is read from or sent to channel " + SLOT + ", and its settings stay as they are. Go back to Channel settings to see the live match again."));
+  r = row();
+  btn(r, "New match", () => { const m = TEST.m; resetPoolMemory(); testNewMatch({ p1: m.p1, p2: m.p2, need: m.need, limit: m.limit, swapped: m.swapped, upset: m.upset }); hideGfx(); testPush(testBuild(), null); }, "background:#ff7a7a;color:#080C14;");
+  btn(r, "New combos", () => { TEST.m.d1 = testDeck(); TEST.m.d2 = testDeck(); TEST.m.n = 0; testEdit(); });
+  btn(r, "Start next set", () => testNextSet(false));
+  btn(r, "Lock deck order", () => { if (!TEST.m.over) { TEST.m.deck = Date.now(); testEdit(); } });
+  toggle(r, "Mirror sides", () => TEST.m.swapped, v => { TEST.m.swapped = v; testEdit(); });
+  toggle(r, "Upset in this round", () => TEST.m.upset, v => { TEST.m.upset = v; testEdit(); });
+
+  // 2. names + combos
+  r = row();
+  const inputs = [0, 1].map(i => {
+    r.appendChild(mk("span", "color:" + P[i] + ";", "Player " + (i + 1)));
+    const inp = mk("input", "font:inherit;letter-spacing:inherit;padding:3px 8px;border-radius:6px;border:1px solid " + P[i] + ";background:#0b1220;color:#F0F4FF;width:150px;text-transform:none;");
+    inp.type = "text"; inp.maxLength = 30; inp.autocomplete = "off"; inp.spellcheck = false;
+    inp.addEventListener("input", () => { TEST.m[i === 0 ? "p1" : "p2"] = inp.value; testEdit(); paint(); });
+    r.appendChild(inp);
+    return inp;
+  });
+  const decks = note("");
+  r.appendChild(decks);
+  painters.push(() => {
+    if (!TEST.m) return;
+    inputs.forEach((inp, i) => { if (document.activeElement !== inp) inp.value = i === 0 ? TEST.m.p1 : TEST.m.p2; });
+    decks.textContent = "Combos fill themselves — P1: " + TEST.m.d1.map(testComboText).join(" / ") + "  \u00b7  P2: " + TEST.m.d2.map(testComboText).join(" / ");
+  });
+
+  // 3. score by hand
+  r = row();
+  [0, 1].forEach(i => stepper(r, name(i) + " points", P[i], () => TEST.m.pts[i], d => { TEST.m.pts[i] = Math.max(0, TEST.m.pts[i] + d); testEdit(); }));
+  [0, 1].forEach(i => stepper(r, name(i) + " sets won", P[i], () => TEST.m.sets[i], d => testSetWins(i, d)));
+  seg(r, "Sets to win", [["1", 1], ["2", 2], ["3", 3]], () => TEST.m.need, v => { TEST.m.need = v; testSync(); testEdit(); });
+  seg(r, "First to", [["4", 4], ["5", 5], ["7", 7], ["10", 10]], () => TEST.m.limit, v => { TEST.m.limit = v; testEdit(); });
+  // the stepper titles use the player names: keep them current
+  const stepTitles = Array.from(r.querySelectorAll("span")).filter(s => /points$|sets won$/.test(s.textContent));
+  painters.push(() => stepTitles.forEach((s, k) => { s.textContent = name(k % 2) + (k < 2 ? " points" : " sets won"); }));
+
+  // 4. battles, like the judge app
+  [0, 1].forEach(i => {
+    r = row();
+    const lab = mk("span", "color:" + P[i] + ";min-width:130px;"); r.appendChild(lab);
+    painters.push(() => { lab.textContent = name(i) + " scores"; });
+    [["Spin +1", "SPF"], ["Over +2", "OVR"], ["Burst +2", "BST"], ["Xtreme +3", "XTR"]].forEach(([t, code]) => btn(r, t, () => { testFinish(i, code); }, "border-color:" + P[i] + ";"));
+    const lab2 = mk("span", "opacity:0.7;margin-left:10px;"); r.appendChild(lab2);
+    painters.push(() => { lab2.textContent = name(i) + " mistake → " + name(1 - i) + " gets the points:"; });
+    const ler = btn(r, "Launch error", () => { testPenalty(i, "LER"); });
+    painters.push(() => { ler.textContent = TEST.m.strikes[i] ? "Launch error (2nd = point)" : "Launch error (1st = strike)"; });
+    btn(r, "Own finish +2", () => { testPenalty(i, "OF2"); });
+    btn(r, "Own finish +3", () => { testPenalty(i, "OF3"); });
+  });
+
+  // 5. graphics (the same Test fire buttons as the channel tab, played here only)
+  r = row();
+  r.appendChild(mk("span", "opacity:0.7;", "Graphics"));
+  let reviewOn = false, reviewKind = null;
+  const gBtns = [];
+  const reviewBtn = mk("button", BTN, "Review mode: OFF");
+  TEST_KINDS.forEach(([kind, text]) => {
+    const b = mk("button", BTN + "background:#FFD400;color:#080C14;", text);
+    b.onclick = () => {
+      if (!reviewOn) { fireTest(kind); return; }
+      if (reviewKind === kind) { reviewKind = null; fireTest("reviewOff"); } else { reviewKind = kind; fireTest("review" + kind.charAt(0).toUpperCase() + kind.slice(1)); }
+      paint();
+    };
+    gBtns.push([b, kind]); r.appendChild(b);
+  });
+  reviewBtn.onclick = () => { reviewOn = !reviewOn; if (!reviewOn && reviewKind) { reviewKind = null; fireTest("reviewOff"); } paint(); };
+  r.appendChild(reviewBtn);
+  btn(r, "Clear graphic memory", () => { resetPoolMemory(); }, "background:#ff7a7a;color:#080C14;");
+  painters.push(() => {
+    gBtns.forEach(([b, k]) => { b.style.outline = reviewOn && reviewKind === k ? "3px solid #7CE38B" : "none"; b.style.outlineOffset = "1px"; });
+    reviewBtn.style.background = reviewOn ? "#7CE38B" : "transparent"; reviewBtn.style.color = reviewOn ? "#080C14" : "#F0F4FF";
+    reviewBtn.textContent = "Review mode: " + (reviewOn ? "ON" : "OFF");
+  });
+
+  // 6. how it looks (this tab only; the channel's saved choices come back when you leave)
+  r = row();
+  const look = (title, items, get, set, showWhen) => {
+    const w = mk("div", "display:flex;align-items:center;gap:6px;"); w.appendChild(mk("span", "opacity:0.7;", title));
+    const bs = items.map(([text, v]) => { const b = mk("button", BTN, text); b.onclick = () => { set(v); paint(); }; w.appendChild(b); return [b, v]; });
+    painters.push(() => { w.style.display = showWhen() ? "flex" : "none"; bs.forEach(([b, v]) => { const on = get() === v; b.style.background = on ? "#FFD400" : "transparent"; b.style.color = on ? "#080C14" : "#F0F4FF"; }); });
+    r.appendChild(w);
+  };
+  look("Shape", [["Wide", "wide"], ["Tall", "tall"]], () => space.shape, v => { space.shape = v; hideGfx(); applyTransform(); }, () => true);
+  look("Slides", [["Left", "left"], ["Right", "right"], ["Alternate", "alt"], ["Dynamic wide", "dynamic"]], () => space.side, v => { space.side = v; hideGfx(); }, () => space.shape === "wide");
+  look("Scoreboard sits", [["Bottom", "bottom"], ["Top", "top"]], () => space.board, v => { space.board = v; hideGfx(); applyTransform(); }, () => space.shape === "tall");
+  look("Graphic shows for", [["3 s", 3], ["5 s", 5], ["8 s", 8], ["12 s", 12]], () => space.secs, v => { space.secs = v; }, () => true);
+  r.appendChild(note("These look choices are for the test only."));
+  box.__paint = paint;
+  return box;
+}
 const SETTINGS_PASSWORD = "zm77132596";
 const UNLOCK_KEY = "ncblast-overlay-unlock-v1";
 let lastLocalChange = 0;   // time of the last change made in this tab, so a refresh from the Worker does not undo it
@@ -2744,6 +3005,23 @@ function buildPanel() {
   const fit = () => { const t = panel.offsetHeight; if (t !== uiTop) { uiTop = t; applyTransform(); } };
   painters.push(fit);
   window.addEventListener("resize", () => { repaint(); fit(); });
+  // Two tabs: "Channel settings" (everything above) and "Test mode" (a practice match, not connected to the channel).
+  const main = mk("div", "display:contents;");
+  Array.from(panel.children).forEach(k => main.appendChild(k));
+  const testBox = buildTestTab(mk, BTN);
+  const tabs = mk("div", "display:flex;gap:6px;flex-basis:100%;");
+  const tabBtns = [["channel", "Channel settings"], ["test", "Test mode"]].map(([id, text]) => {
+    const b = mk("button", BTN, text); b.dataset.tab = id; tabs.appendChild(b); return b;
+  });
+  const showTab = id => {
+    if (id === "test") { testEnter(); main.style.display = "none"; testBox.style.display = "flex"; testBox.__paint(); }
+    else { testExit(); main.style.display = "contents"; testBox.style.display = "none"; if (window.__cfgRepaint) window.__cfgRepaint(); }
+    tabBtns.forEach(b => { const on = b.dataset.tab === id; b.style.background = on ? "#FFD400" : "transparent"; b.style.color = on ? "#080C14" : "#F0F4FF"; });
+    fit();
+  };
+  tabBtns.forEach(b => { b.onclick = () => showTab(b.dataset.tab); });
+  panel.appendChild(tabs); panel.appendChild(main); panel.appendChild(testBox);
+  tabBtns[0].style.background = "#FFD400"; tabBtns[0].style.color = "#080C14";
   document.body.appendChild(panel);
   window.__cfgRepaint = repaint;
   repaint();
@@ -2770,11 +3048,11 @@ function loadRemoteCfg() {
     .then(r => (r.ok ? r.json() : null))
     .then(j => {
       if (!j) return;
-      if (j.config && Date.now() - lastLocalChange >= 6000) applyRemoteCfg(j.config);
+      if (j.config && !TEST.on && Date.now() - lastLocalChange >= 6000) applyRemoteCfg(j.config);
       // A test fire sent from a Settings panel: play it once. The one already stored when the page opens is old news.
       const t = j.test && Number(j.test.at) > 0 ? j.test : null;
       if (!remoteTestSeen) { remoteTestSeen = true; if (t) lastTestAt = Math.max(lastTestAt, Number(t.at)); }
-      else if (t && Number(t.at) > lastTestAt) { lastTestAt = Number(t.at); if (Date.now() - localFireAt > 5000) fireTest(String(t.kind)); }   // not again in the tab that sent it
+      else if (t && Number(t.at) > lastTestAt) { lastTestAt = Number(t.at); if (!TEST.on && Date.now() - localFireAt > 5000) fireTest(String(t.kind)); }   // not again in the tab that sent it
     })
     .catch(() => {});
 }
