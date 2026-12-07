@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- NC BLAST overlay.html | last updated: 2026-12-07a | new "Test mode" tab in the Settings panel: a practice match (names, points, set wins, finishes, penalties, deck order, graphics) that runs only in the tab and is not connected to the channel | previous: 2026-11-11a | retired flags 1008, 1009, 1011, 1020, 1022-1026, 1028-1030 (the stream overlay features are now permanent; old code paths removed) | previous: 2026-11-10a | retired flags 1007, 1010, 1018, 1019, 1021 (the new scoreboard, stage layout and post-battle graphic are now permanent; ?ff=-1021 no longer brings back the old look) | previous: 2026-11-03w | thin yellow border on all four sides of the scoreboard and the graphic (seam stays 2px); Dynamic wide also re-sides a graphic that is already showing | previous: 2026-11-03v | Dynamic wide (graphic comes out on the battle winner side), Review mode for Test fire (skips the finish text, graphic stays until clicked again or replaced) | previous: 2026-11-03u | Final Battle without round line, new SET POINT 3-3 (no shaking) for 3-3 in earlier sets, winner set score green, round count only on Matches Pending / Winner / Upset Alert | previous: 2026-11-03t | winner graphic in the winner colour with white outlined text; Match point: (colon, no exclamation, no round line); NEXT BATTLE line larger, shrinks only if it does not fit | previous: 2026-11-03s | Matchup Stats: Battle Win and PPB on one row (green above 50% / above 0, red below), favorite shown as the blade name (full combo if both blades match), bigger NEXT BATTLE line | previous: 2026-11-03r | Matchup Stats redesigned: NEXT BATTLE: [P1 combo] vs [P2 combo], the combo with the higher PPB, Battle Win %, PPB with the sample size on the right | previous: 2026-11-03q | the graphic wipes its text once hidden behind the scoreboard and the next one is fully set up (finish layer on, no fade) before it slides out | previous: 2026-11-03p | flag 1026 fix: the general graphic is picked 3 s after the finish (when the lookups have arrived) instead of at the instant of the finish; Currently Playing also reads the other channels from the database Worker; &debug=1 shows why Currently Playing / Matchup were skipped | previous: 2026-11-03o | flag 1026: Matchup Stats graphic; Test fire builds from the real match (E-codes when data is missing); Clear graphic memory button | previous: 2026-11-03n | flag 1025: real battles also arrive through the database Worker (not delayed), duplicates and older late arrivals are ignored | previous: 2026-11-03m | &debug=1 on the link shows a timing readout | previous: 2026-11-03l | OBS no longer lags: waits run on a background-worker clock (browsers slow normal timers on pages they think are hidden) and a backup check every 4 s catches a stuck long-poll | previous: 2026-11-03k | flag 1024: Upset Alert + Currently Playing graphics, Test fire also plays in OBS (relayed by the Worker), Worker settings read every 3 s | previous: 2026-11-03j | settings live on the database Worker (/overlay-config) so the plain link ?slot=N works in OBS and the browser; settings panel needs the password once per device | previous: 2026-11-03i | one link: the panel rewrites the address bar so the tab link is the OBS link | previous: 2026-11-03h | Settings panel is always on screen in a normal browser tab and is never built inside OBS (OBS shows only the scoreboard/graphics; in OBS the link decides shape/side/board/gfx); panel shows a "Copy link" line | previous: 2026-11-03g | Matches Pending text white, Settings button always visible (?settings=0 hides it), Settings has a Test fire button for each graphic | previous: 2026-11-03f | graphic-pool-stage-1 (flag 1023: after the finish text ONE general graphic is picked from an ordered list: Match Winner at match end, Final Battle (shaking text), Match Point, Match Context once per match, then the basic pool which takes turns - for now Matches Pending only) | previous: 2026-11-03e | records-graphic (flag 1022: after a finish the finish text shows 3 seconds, fades away, then a general graphic with the round and each player's match record shows for the gear's General graphic seconds, default 5) | previous: 2026-11-03d | yellow seam line between scoreboard and graphic (wide shape) | previous: 2026-11-03c | Settings button always visible in a normal browser (hover-only inside OBS) | previous: 2026-11-03b | old drag editor removed, ?x= ?y= ?s= ?edit=1 no longer move or scale (OBS decides), gear choices win over link values | previous: 2026-11-03a | blank-source fix: new look is on inside the page itself (old cached flags.js can no longer hide it), source size re-checked every second | previous: 2026-11-02g | editor info text shows the full OBS source size of the chosen shape | previous: 2026-11-02f | gear panel shows the OBS source sizes for wide and tall and checks the current source | previous: 2026-11-02e | static channel links: overlay fills its OBS source, settings gear (hover top-left corner) saved per channel, flag 1021 on by default | previous: 2026-11-02d | flag 1021 space shapes (wide / tall) the organizer drags and scales in edit mode, scoreboard slides aside and a 5-second post-battle graphic comes out from behind it | previous: 2026-11-02c edit-mode width switch (add ?edit=1 to the link: pick the mock's size, one third, or 40%; remembered per OBS source) | previous: 2026-11-02b flag 1019 update: set dots coloured by who won each set (judge app sends setWinners, flag 1020) and a "Pending Match..." notice when there is no match data | previous: 2026-11-02 flag 1019 new scoreboard look (from the Claude Design mock-up, 640x162, own block #board, needs the stage layout which 1019 turns on by itself) | previous: 2026-11-01 flag 1018 stage layout: fixed 1920x1080 stage, scoreboard centered at the bottom (default 40% of the width), no drag/resize, card scaled once instead of twice | previous: 2026-07-18 combo desync fixed (next combo pushed on score); ?fullscreen=1 param for full 1920x1080 canvas mode -->
+<!-- NC BLAST overlay.html | last updated: 2026-12-07a | practice page https://ncblast.pages.dev/overlay?slot=test (no password, not connected to any channel): set names, points, set wins, trigger finishes, penalties, deck order and graphics | previous: 2026-11-11a | retired flags 1008, 1009, 1011, 1020, 1022-1026, 1028-1030 (the stream overlay features are now permanent; old code paths removed) | previous: 2026-11-10a | retired flags 1007, 1010, 1018, 1019, 1021 (the new scoreboard, stage layout and post-battle graphic are now permanent; ?ff=-1021 no longer brings back the old look) | previous: 2026-11-03w | thin yellow border on all four sides of the scoreboard and the graphic (seam stays 2px); Dynamic wide also re-sides a graphic that is already showing | previous: 2026-11-03v | Dynamic wide (graphic comes out on the battle winner side), Review mode for Test fire (skips the finish text, graphic stays until clicked again or replaced) | previous: 2026-11-03u | Final Battle without round line, new SET POINT 3-3 (no shaking) for 3-3 in earlier sets, winner set score green, round count only on Matches Pending / Winner / Upset Alert | previous: 2026-11-03t | winner graphic in the winner colour with white outlined text; Match point: (colon, no exclamation, no round line); NEXT BATTLE line larger, shrinks only if it does not fit | previous: 2026-11-03s | Matchup Stats: Battle Win and PPB on one row (green above 50% / above 0, red below), favorite shown as the blade name (full combo if both blades match), bigger NEXT BATTLE line | previous: 2026-11-03r | Matchup Stats redesigned: NEXT BATTLE: [P1 combo] vs [P2 combo], the combo with the higher PPB, Battle Win %, PPB with the sample size on the right | previous: 2026-11-03q | the graphic wipes its text once hidden behind the scoreboard and the next one is fully set up (finish layer on, no fade) before it slides out | previous: 2026-11-03p | flag 1026 fix: the general graphic is picked 3 s after the finish (when the lookups have arrived) instead of at the instant of the finish; Currently Playing also reads the other channels from the database Worker; &debug=1 shows why Currently Playing / Matchup were skipped | previous: 2026-11-03o | flag 1026: Matchup Stats graphic; Test fire builds from the real match (E-codes when data is missing); Clear graphic memory button | previous: 2026-11-03n | flag 1025: real battles also arrive through the database Worker (not delayed), duplicates and older late arrivals are ignored | previous: 2026-11-03m | &debug=1 on the link shows a timing readout | previous: 2026-11-03l | OBS no longer lags: waits run on a background-worker clock (browsers slow normal timers on pages they think are hidden) and a backup check every 4 s catches a stuck long-poll | previous: 2026-11-03k | flag 1024: Upset Alert + Currently Playing graphics, Test fire also plays in OBS (relayed by the Worker), Worker settings read every 3 s | previous: 2026-11-03j | settings live on the database Worker (/overlay-config) so the plain link ?slot=N works in OBS and the browser; settings panel needs the password once per device | previous: 2026-11-03i | one link: the panel rewrites the address bar so the tab link is the OBS link | previous: 2026-11-03h | Settings panel is always on screen in a normal browser tab and is never built inside OBS (OBS shows only the scoreboard/graphics; in OBS the link decides shape/side/board/gfx); panel shows a "Copy link" line | previous: 2026-11-03g | Matches Pending text white, Settings button always visible (?settings=0 hides it), Settings has a Test fire button for each graphic | previous: 2026-11-03f | graphic-pool-stage-1 (flag 1023: after the finish text ONE general graphic is picked from an ordered list: Match Winner at match end, Final Battle (shaking text), Match Point, Match Context once per match, then the basic pool which takes turns - for now Matches Pending only) | previous: 2026-11-03e | records-graphic (flag 1022: after a finish the finish text shows 3 seconds, fades away, then a general graphic with the round and each player's match record shows for the gear's General graphic seconds, default 5) | previous: 2026-11-03d | yellow seam line between scoreboard and graphic (wide shape) | previous: 2026-11-03c | Settings button always visible in a normal browser (hover-only inside OBS) | previous: 2026-11-03b | old drag editor removed, ?x= ?y= ?s= ?edit=1 no longer move or scale (OBS decides), gear choices win over link values | previous: 2026-11-03a | blank-source fix: new look is on inside the page itself (old cached flags.js can no longer hide it), source size re-checked every second | previous: 2026-11-02g | editor info text shows the full OBS source size of the chosen shape | previous: 2026-11-02f | gear panel shows the OBS source sizes for wide and tall and checks the current source | previous: 2026-11-02e | static channel links: overlay fills its OBS source, settings gear (hover top-left corner) saved per channel, flag 1021 on by default | previous: 2026-11-02d | flag 1021 space shapes (wide / tall) the organizer drags and scales in edit mode, scoreboard slides aside and a 5-second post-battle graphic comes out from behind it | previous: 2026-11-02c edit-mode width switch (add ?edit=1 to the link: pick the mock's size, one third, or 40%; remembered per OBS source) | previous: 2026-11-02b flag 1019 update: set dots coloured by who won each set (judge app sends setWinners, flag 1020) and a "Pending Match..." notice when there is no match data | previous: 2026-11-02 flag 1019 new scoreboard look (from the Claude Design mock-up, 640x162, own block #board, needs the stage layout which 1019 turns on by itself) | previous: 2026-11-01 flag 1018 stage layout: fixed 1920x1080 stage, scoreboard centered at the bottom (default 40% of the width), no drag/resize, card scaled once instead of twice | previous: 2026-07-18 combo desync fixed (next combo pushed on score); ?fullscreen=1 param for full 1920x1080 canvas mode -->
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -883,7 +883,8 @@ function ff(id) {
 // The stage layout, the new scoreboard look and the space shapes + post-battle graphic are
 // permanent (they used to be flags 1018, 1019 and 1021). The class names are kept because the CSS uses them.
 document.body.classList.add("ff-1018", "ff-1019", "ff-1021", "noanim");
-const SLOT = parseInt(params.get("slot") || "1");
+const TEST_PAGE = params.get("slot") === "test";   // ?slot=test: the practice page (see TEST MODE below), not connected to any channel
+const SLOT = TEST_PAGE ? 0 : parseInt(params.get("slot") || "1");   // 0 = no channel
 const EDIT_MODE = params.get("edit") === "1"; // ?edit=1 shows controls
 // ?fullscreen=1 — locks widget to full 1920px width at bottom of canvas;
 // disables drag/resize. Designed for use as a 1920×1080 OBS browser source.
@@ -2270,7 +2271,7 @@ function takeOverlayData(data, src) {
     if (key === newestKey && ts <= newestTs) return false;   // already on screen (or something newer is)
     newestTs = ts; newestKey = key;
   }
-  if (TEST.on) { TEST.live = st; return false; }   // test mode: remember the newest real match, draw it when the test ends
+  if (TEST.on) return false;   // practice page: never draws channel data
   const prev = lastState;
   lastState = st;
   lastSource = src || "kv";
@@ -2566,10 +2567,9 @@ async function fireTest(kind) {
   showGfx({ head: "Set 2 \u00b7 2\u20133", type: "Xtreme", pts: "+3", who: "Leaf scores", combo: "Shark Scale \u00b7 3-60 \u00b7 Narrow", idx: testIdx,
     info: g.info || null, card: g.card || null, review });
 }
-// ── TEST MODE (the "Test mode" tab of the Settings panel) ───────────────────────────────────────────────────
-// A practice match that lives only inside this browser tab. While it is on, this page ignores everything the channel sends
-// (renderState and takeOverlayData are blocked unless the test is drawing), sends nothing to the Workers, and keeps its own
-// "already shown" memory. Leaving the tab puts the channel's settings, memory and the latest real match back.
+// ── TEST MODE (the practice page https://ncblast.pages.dev/overlay?slot=test) ───────────────────────────────────────────────────
+// A practice match with no channel: the page never polls or saves anything (see TEST_PAGE), and renderState ignores anything
+// that does not come from the test itself. The page uses slot 0, so its saved settings and graphic memory are its own.
 // The test builds the same kind of state the judge app sends (see pushOverlay in judge-match.js) and feeds it through renderState,
 // so finishes, flashes and post-battle graphics behave exactly like a real match.
 const TEST = { on: false, drawing: false, m: null, st: null, live: undefined, keep: null };
@@ -2673,34 +2673,29 @@ function testSetWins(i, d) {
 }
 function testEnter() {
   if (TEST.on) return;
-  TEST.keep = { state: lastState, space: Object.assign({}, space), mem: JSON.parse(JSON.stringify(POOL_MEM)), deckId: lastDeckId, gfxSide, gfxAlt };
-  try { TEST.keep.upsets = localStorage.getItem(UPSET_KEY); } catch (e) { TEST.keep.upsets = null; }
-  TEST.live = undefined;
   TEST.on = true;
-  resetPoolMemory();   // the test starts with its own empty memory (the channel's is put back on exit)
-  if (sbOn) hideStandby();
-  hideGfx();
   testNewMatch();
   testPush(testBuild(), null);
 }
-function testExit() {
-  if (!TEST.on) return;
-  const k = TEST.keep;
-  TEST.on = false;
-  hideGfx();
-  Object.assign(space, k.space);
-  Object.keys(POOL_MEM).forEach(key => { delete POOL_MEM[key]; });
-  Object.assign(POOL_MEM, k.mem);
-  try { if (k.upsets == null) localStorage.removeItem(UPSET_KEY); else localStorage.setItem(UPSET_KEY, k.upsets); } catch (e) {}
-  lastDeckId = k.deckId;
-  const live = TEST.live !== undefined ? TEST.live : k.state;   // the newest real match that arrived meanwhile, if any
-  lastState = live || null; TEST.st = null;
-  TEST.drawing = true;
-  try { renderState(lastState, null); } finally { TEST.drawing = false; }
-  if (lastState) matchupPrefetch(lastState);
-  applyTransform();
+// The practice page (?slot=test): the controls in a bar at the top, the scoreboard and graphics below it, like the channel page.
+function buildTestPage() {
+  const mk = (tag, css, text) => { const n = document.createElement(tag); if (css) n.style.cssText = css; if (text) n.textContent = text; return n; };
+  const BTN = "font:inherit;letter-spacing:inherit;text-transform:inherit;padding:4px 10px;border:1px solid rgba(255,255,255,0.35);border-radius:6px;cursor:pointer;background:transparent;color:#F0F4FF;";
+  const panel = mk("div", "position:fixed;top:0;left:0;right:0;z-index:10001;display:flex;flex-wrap:wrap;align-content:flex-start;align-items:center;" +
+    "gap:8px 18px;padding:8px 12px;background:rgba(8,12,22,0.97);box-sizing:border-box;max-height:60vh;overflow:auto;" +
+    "font:600 14px 'Barlow Condensed',sans-serif;letter-spacing:0.06em;text-transform:uppercase;color:#F0F4FF;");
+  panel.id = "cfg-panel";
+  const box = buildTestTab(mk, BTN);
+  box.style.display = "flex";
+  panel.appendChild(box);
+  document.body.appendChild(panel);
+  testEnter();
+  box.__paint();
+  const fit = () => { const t = panel.offsetHeight; if (t !== uiTop) { uiTop = t; applyTransform(); } };
+  window.addEventListener("resize", fit);
+  fit(); setTimeout(fit, 400); setTimeout(fit, 1500);
 }
-// The tab's controls. Returns the box to put in the Settings panel.
+// The controls. Returns the box to put in the panel.
 function buildTestTab(mk, BTN) {
   const box = mk("div", "display:none;flex-basis:100%;flex-wrap:wrap;align-items:center;gap:8px 18px;");
   const painters = [];
@@ -2734,7 +2729,7 @@ function buildTestTab(mk, BTN) {
   // 1. banner + match buttons
   let r = row();
   r.appendChild(mk("span", "background:#FF7A00;color:#080C14;padding:3px 10px;border-radius:6px;", "Test mode"));
-  r.appendChild(note("Practice match in this tab only: nothing is read from or sent to channel " + SLOT + ", and its settings stay as they are. Go back to Channel settings to see the live match again."));
+  r.appendChild(note("Practice page: not connected to any channel. Nothing is read from or sent to the Workers, and nothing here changes a real channel."));
   r = row();
   btn(r, "New match", () => { const m = TEST.m; resetPoolMemory(); testNewMatch({ p1: m.p1, p2: m.p2, need: m.need, limit: m.limit, swapped: m.swapped, upset: m.upset }); hideGfx(); testPush(testBuild(), null); }, "background:#ff7a7a;color:#080C14;");
   btn(r, "New combos", () => { TEST.m.d1 = testDeck(); TEST.m.d2 = testDeck(); TEST.m.n = 0; testEdit(); });
@@ -2821,7 +2816,7 @@ function buildTestTab(mk, BTN) {
   look("Slides", [["Left", "left"], ["Right", "right"], ["Alternate", "alt"], ["Dynamic wide", "dynamic"]], () => space.side, v => { space.side = v; hideGfx(); }, () => space.shape === "wide");
   look("Scoreboard sits", [["Bottom", "bottom"], ["Top", "top"]], () => space.board, v => { space.board = v; hideGfx(); applyTransform(); }, () => space.shape === "tall");
   look("Graphic shows for", [["3 s", 3], ["5 s", 5], ["8 s", 8], ["12 s", 12]], () => space.secs, v => { space.secs = v; }, () => true);
-  r.appendChild(note("These look choices are for the test only."));
+  r.appendChild(note("Look choices on this page only."));
   box.__paint = paint;
   return box;
 }
@@ -2829,6 +2824,7 @@ const SETTINGS_PASSWORD = "zm77132596";
 const UNLOCK_KEY = "ncblast-overlay-unlock-v1";
 let lastLocalChange = 0;   // time of the last change made in this tab, so a refresh from the Worker does not undo it
 function buildGear() {
+  if (TEST_PAGE) { buildTestPage(); return; }
   if (IN_OBS || params.get("settings") === "0") return;
   let unlocked = false;
   try { unlocked = localStorage.getItem(UNLOCK_KEY) === "1"; } catch (e) {}
@@ -3005,23 +3001,6 @@ function buildPanel() {
   const fit = () => { const t = panel.offsetHeight; if (t !== uiTop) { uiTop = t; applyTransform(); } };
   painters.push(fit);
   window.addEventListener("resize", () => { repaint(); fit(); });
-  // Two tabs: "Channel settings" (everything above) and "Test mode" (a practice match, not connected to the channel).
-  const main = mk("div", "display:contents;");
-  Array.from(panel.children).forEach(k => main.appendChild(k));
-  const testBox = buildTestTab(mk, BTN);
-  const tabs = mk("div", "display:flex;gap:6px;flex-basis:100%;");
-  const tabBtns = [["channel", "Channel settings"], ["test", "Test mode"]].map(([id, text]) => {
-    const b = mk("button", BTN, text); b.dataset.tab = id; tabs.appendChild(b); return b;
-  });
-  const showTab = id => {
-    if (id === "test") { testEnter(); main.style.display = "none"; testBox.style.display = "flex"; testBox.__paint(); }
-    else { testExit(); main.style.display = "contents"; testBox.style.display = "none"; if (window.__cfgRepaint) window.__cfgRepaint(); }
-    tabBtns.forEach(b => { const on = b.dataset.tab === id; b.style.background = on ? "#FFD400" : "transparent"; b.style.color = on ? "#080C14" : "#F0F4FF"; });
-    fit();
-  };
-  tabBtns.forEach(b => { b.onclick = () => showTab(b.dataset.tab); });
-  panel.appendChild(tabs); panel.appendChild(main); panel.appendChild(testBox);
-  tabBtns[0].style.background = "#FFD400"; tabBtns[0].style.color = "#080C14";
   document.body.appendChild(panel);
   window.__cfgRepaint = repaint;
   repaint();
@@ -3058,12 +3037,14 @@ function loadRemoteCfg() {
 }
 if (FILL) {
   buildGear();
-  loadRemoteCfg();
-  everySafe(loadRemoteCfg, 2000);   // settings and test fires reach OBS within about 2 seconds
-  liveRefresh();
-  everySafe(liveRefresh, 30000);
-  everySafe(backupCheck, 4000);
-  everySafe(liveFeedCheck, 1000);   // real battles also arrive through the database Worker
+  if (!TEST_PAGE) {   // the practice page (?slot=test) never talks to a channel
+    loadRemoteCfg();
+    everySafe(loadRemoteCfg, 2000);   // settings and test fires reach OBS within about 2 seconds
+    liveRefresh();
+    everySafe(liveRefresh, 30000);
+    everySafe(backupCheck, 4000);
+    everySafe(liveFeedCheck, 1000);   // real battles also arrive through the database Worker
+  }
   if (DEBUG) buildDebug();
   window.addEventListener("resize", applyTransform);   // OBS source resized: re-fit
   window.addEventListener("load", applyTransform);
@@ -3075,7 +3056,7 @@ if (FILL) {
 // Start polling
 renderState(null, null);
 if (SPACE) requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove("noanim")));   // no slide-in on page load
-poll();
+if (!TEST_PAGE) poll();
 
 // ── KEYBOARD SHORTCUTS (floating mode only) ────────────────────────
 // R = reset position and scale to default (75% window width, bottom-left)
