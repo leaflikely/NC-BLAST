@@ -1089,6 +1089,18 @@ const NCBDB_CSS = `
   .ncbdb .rq-spin { width: 36px; height: 36px; margin-bottom: 14px; border-radius: 50%; border: 4px solid var(--line-2); border-top-color: var(--pc); animation: ncbdbSpin 0.9s linear infinite; }
   @keyframes ncbdbSpin { to { transform: rotate(360deg); } }
   .ncbdb .rq-steps { margin: 10px 0 0; padding-left: 22px; font-size: 15px; line-height: 1.55; color: var(--ink); font-weight: 600; }
+  /* FLAG 1039: full-screen part picker. Tabs and deck rows are hidden while picking, so layout()
+     hands the lists the whole screen; these rules add the start buttons and the steps strip. */
+  .ncbdb .fs-start { width: 100%; height: var(--cell-h); min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 14px; border-radius: 11px; border: 2px solid var(--pc); background: var(--tint); color: var(--pc-ink); font-size: 15px; font-weight: 800; text-align: left; }
+  .ncbdb .fs-start .fs-arrow { margin-left: auto; font-size: 20px; line-height: 1; }
+  .ncbdb .fs-start.wait { border: 1.5px dashed var(--dash); background: var(--bg); color: var(--muted); font-weight: 600; }
+  .ncbdb .fs-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .ncbdb .fs-steps { flex: 1; min-width: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+  .ncbdb .fs-step { min-width: 0; padding: 7px 6px; border-radius: 9px; background: var(--track); color: var(--muted); font-size: 12px; font-weight: 700; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ncbdb .fs-step.on { background: var(--pc); color: #FFFFFF; }
+  .ncbdb .fs-step.done { background: var(--tint); color: var(--pc-ink); box-shadow: inset 0 0 0 1px var(--tint-line); }
+  .ncbdb .fs-step.skip { font-style: italic; opacity: 0.6; }
+  .ncbdb .fs-close { flex: none; width: 40px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
 `;
 function ncbdbEnsureCss() {
   try {
@@ -1169,7 +1181,8 @@ function ncbdbInitState(d1, d2, need) {
   const a1 = gap(d1), a2 = gap(d2);
   return {
     player: a1 || !a2 ? 0 : 1,
-    active: a1 || a2 || null,
+    // FLAG 1039: the full-screen picker opens from a Pick combo button, not by itself.
+    active: ff(1039) ? null : (a1 || a2 || null),
     check: null, fix: null, hist: [],
     query: "", seg: "std", cx: ncbdbCxBlank(), menu: false,
     hide: ncbdbReadHide()
@@ -1332,11 +1345,15 @@ function DeckBuilderV2(props) {
     S.hist.push(snapshot(S));
     if (S.hist.length > 60) S.hist.shift();
     let who = player, active = nextEmpty(nd[player]), msg = note || "";
+    let deckDone = false;
     if (!active) {
       const o = ncbdbOther(player), gap = nextEmpty(nd[o]);
-      if (gap) { who = o; active = gap; msg = `${P[player].name}'s deck is done. Now ${P[o].name}'s.`; }
+      // FLAG 1039: the full-screen picker closes at the end of each player's deck so it can be
+      // reviewed; the other player starts from the Go to button. Off: move straight on.
+      if (gap && ff(1039)) { deckDone = true; msg = msg || `${P[player].name}'s deck is done.`; }
+      else if (gap) { who = o; active = gap; msg = `${P[player].name}'s deck is done. Now ${P[o].name}'s.`; }
     }
-    if (!active) {
+    if (!active && !deckDone) {
       // Both decks are built. The check starts with the player whose deck is already on screen,
       // so no other deck ever appears without a deliberate tap.
       const ck = S.check;
@@ -1408,7 +1425,29 @@ function DeckBuilderV2(props) {
     act(S => {
       if (S.player === i) return false;
       S.player = i;
-      S.active = nextEmpty(S.decks[i]);
+      S.active = ff(1039) ? null : nextEmpty(S.decks[i]); // FLAG 1039: picker opens from Pick combo
+      resetPicker(S);
+      clearNotice();
+    });
+  }
+  // FLAG 1039: open the full-screen picker at the first missing part of one combo.
+  function startCombo(ci) {
+    act(S => {
+      const c = S.decks[S.player][ci];
+      const p = NCBDB_PARTS.find(x => need(c, x) && !c[x]);
+      if (!p) return false;
+      S.active = { c: ci, p };
+      resetPicker(S);
+      clearNotice();
+    });
+  }
+  // FLAG 1039: close the full-screen picker. A change started from a check screen is
+  // cancelled the same way Back cancels it.
+  function closePicker() {
+    if (s.fix) return back();
+    act(S => {
+      if (!S.active) return false;
+      S.active = null;
       resetPicker(S);
       clearNotice();
     });
@@ -1465,6 +1504,11 @@ function DeckBuilderV2(props) {
   // Back walks the check in reverse, through the hidden screen, so a deck never shows by surprise.
   function back() {
     const stage = stageOf(s, decks), ck = s.check;
+    // FLAG 1039: while the full-screen picker is open, Back closes it.
+    if (ff(1039) && stage === "build" && !ck && s.active) {
+      act(S => { S.active = null; resetPicker(S); clearNotice(); });
+      return;
+    }
     if (stage === "build" && !ck) {
       props.onBack();
       return;
@@ -1907,10 +1951,23 @@ function DeckBuilderV2(props) {
   function deckEl() {
     const pi = s.player, act0 = s.active;
     const cols = eventFast ? ["blade"] : NCBDB_PARTS;
+    // FLAG 1039: an untouched combo is a single Pick combo button. Only the first one starts;
+    // the rest wait their turn so combos are always filled in order.
+    const firstOpen = [0, 1, 2].find(ci => !NCBDB_PARTS.every(p => !need(decks[pi][ci], p) || !!decks[pi][ci][p]));
     return h("div", { className: "deck-card", role: "group", "aria-label": `${P[pi].name}'s deck` }, [0, 1, 2].map(ci => {
       const c = decks[pi][ci];
       const complete = NCBDB_PARTS.every(p => !need(c, p) || !!c[p]);
       const now = !!(act0 && act0.c === ci);
+      if (ff(1039) && !act0 && !NCBDB_PARTS.some(p => c[p])) {
+        const go = ci === firstOpen;
+        return h("div", { key: ci, className: "deck-row fs-row", style: { gridTemplateColumns: "26px minmax(0, 1fr)" } },
+          h("span", { className: "badge" + (go ? " now" : ""), "aria-hidden": "true" }, ci + 1),
+          h("button", {
+            className: "fs-start" + (go ? "" : " wait"), type: "button", disabled: !go,
+            "aria-label": go ? `Pick combo ${ci + 1} for ${P[pi].name}` : `Combo ${ci + 1}, not started`,
+            onClick: go ? tap("start-combo", () => startCombo(ci)) : undefined
+          }, h("span", null, go ? `Pick combo ${ci + 1}` : `Combo ${ci + 1}`), go ? h("span", { className: "fs-arrow", "aria-hidden": "true" }, "›") : null));
+      }
       return h("div", { key: ci, className: "deck-row", style: eventFast ? { gridTemplateColumns: "26px minmax(0, 1fr)" } : undefined },
         h("span", { className: "badge" + (complete ? " done" : (now ? " now" : "")), "aria-hidden": "true" }, complete ? "✓" : ci + 1),
         cols.map(p => cellEl(pi, ci, p)));
@@ -2073,6 +2130,27 @@ function DeckBuilderV2(props) {
     out.push(newPartBtn(eventFast ? ["blade"] : ["blade", "ratchet", "bit"], qq.replace(/(^|\s)(\S)/g, (m0, sp, c) => sp + c.toUpperCase()), a.p));
     return out;
   }
+  // FLAG 1039: picker closed, deck not finished.
+  function startBody() {
+    const gap = nextEmpty(decks[s.player]);
+    return h("div", { className: "card" },
+      h("h2", { className: "card-title", tabIndex: -1, "data-focus": "" }, `${P[s.player].name}'s ${eventFast ? "blades" : "deck"}`),
+      h("p", { className: "card-text" }, eventFast ? "Tap below and pick each blade." : "Tap below, then pick blade, ratchet and bit. It moves on by itself until all 3 combos are done."),
+      h("button", { className: "card-btn", type: "button", onClick: tap("start-combo", () => startCombo(gap.c)) },
+        gap.c === 0 && !NCBDB_PARTS.some(p => decks[s.player][0][p]) ? "Pick combos" : `Continue combo ${gap.c + 1}`));
+  }
+  // FLAG 1039: Blade > Ratchet > Bit for the combo being picked, with the close button.
+  function fsHeadEl() {
+    const c = decks[s.player][a.c];
+    const cols = eventFast ? ["blade"] : NCBDB_PARTS;
+    return h("div", { className: "fs-head" },
+      h("div", { className: "fs-steps" }, cols.map(p => {
+        const skip = !need(c, p), on = p === a.p, done = !!c[p];
+        const cls = "fs-step" + (skip ? " skip" : on ? " on" : done ? " done" : "");
+        return h("span", { key: p, className: cls }, skip ? "Built in" : (done && !on ? c[p] : ncbdbCap(p)));
+      })),
+      h("button", { className: "fs-close", type: "button", "aria-label": "Close the picker", onClick: tap("close-picker", closePicker) }, ncbdbIcon("x", 20, 2.4)));
+  }
   function deckDoneBody() {
     const o = ncbdbOther(s.player), both = bothBuiltOf(decks);
     return h("div", { className: "card" },
@@ -2143,6 +2221,7 @@ function DeckBuilderV2(props) {
   let body;
   if (stage === "check") body = checkBody(who);
   else if (stage === "cover") body = coverBody(who, ck.order[0]);
+  else if (!a && ff(1039) && nextEmpty(decks[s.player])) body = startBody();
   else if (!a) body = deckDoneBody();
   else if (q) body = searchBody(q);
   else if (a.p === "ratchet") body = ratchetsBody();
@@ -2151,6 +2230,7 @@ function DeckBuilderV2(props) {
   const bladeStep = !!a && a.p === "blade" && !q;
   const ratchetStep = !!a && a.p === "ratchet" && !q;
   const docked = stage === "check" || stage === "cover";
+  const fsPick = ff(1039) && !!a; // FLAG 1039: picking a part -> the lists get the whole screen
   const promptEl = a ? [
     h("span", { key: "n", className: "prompt-name" }, pl.name),
     h("span", { key: "r", className: "prompt-rest" }, ` · Combo ${a.c + 1}: ${decks[s.player][a.c][a.p] ? "change the" : "pick the"} ${a.p}`)
@@ -2263,15 +2343,16 @@ function DeckBuilderV2(props) {
   const appStyle = { "--pc": pl.color, "--pc-ink": pl.ink, "--pc-rgb": pl.rgb, "--tint": pl.tint, "--tint-line": pl.line, "--arm": NCBDB_CFG.stageGuardMs + "ms" };
   return h("div", { className: "ncbdb-wrap" },
     typeof BugReportInlineButton === "function" ? h(BugReportInlineButton, { hidden: true }) : null, // hides the floating ? (Report a problem is in the menu)
-    h("div", { className: "ncbdb", ref: R.app, "data-stage": stage, style: appStyle },
+    h("div", { className: "ncbdb" + (fsPick ? " fs" : ""), ref: R.app, "data-stage": stage, style: appStyle },
       h("header", { className: "top" },
         h("div", { className: "bar", ref: R.bar }, barEl()),
         s.menu ? h("div", { className: "menu-backdrop", onClick: tap("menu-close", () => setUi({ menu: false })) }) : null,
         s.menu ? h("div", { className: "menu", ref: menuRef, role: "menu", "aria-label": "More options" }, menuItems()) : null),
       h("main", { className: "main" },
-        h("div", { className: "tabs", ref: R.tabs, hidden: !(building && !ck) }, building && !ck ? tabsEl() : null),
-        h("div", { className: "deck", ref: R.deck, hidden: !building }, building ? deckEl() : null),
+        h("div", { className: "tabs", ref: R.tabs, hidden: !(building && !ck) || fsPick }, building && !ck && !fsPick ? tabsEl() : null),
+        h("div", { className: "deck", ref: R.deck, hidden: !building || fsPick }, building && !fsPick ? deckEl() : null),
         h("div", { className: "field", ref: R.field, hidden: !a },
+          fsPick ? fsHeadEl() : null,
           h("div", { className: "prompt", ref: R.prompt, tabIndex: -1 }, promptEl),
           h("label", { className: "search" },
             ncbdbIcon("search", 18, 2.2),
