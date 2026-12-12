@@ -1,4 +1,4 @@
-// NC BLAST organizer.js | part 5 of 6 (load order is set in index.html) | last updated: 2026-11-11c | matchmason-events (flag 1038): MatchMason (matchmason.com) events work like WCB events - slug mm-<id>, final set scores only (organizer side: Load from MatchMason link, MM pill, labels) | retired flags 1013-1017 and 1036 (database sending, match timing, cloud error files, submit check + notifications, Next Action popup are now permanent; old code paths removed); 1033 folded into 1032 and 1037 into 1034 | previous: 2026-11-11a | part-requests (flag 1037: the Notifications tab lists judges' New Part requests for this event at the top, with the name to correct and Add part / Decline; pending requests count in the red badge; decided ones go under Resolved) | previous: 2026-11-10b | retired flags 1001-1006, 1012, 1027 (now permanent) | previous:2026-10-30a | station-live-row (each Station Queue module shows its current live match, score and judge) | previous: 2026-10-27a notifications-tab-and-queue-auto-add (flag 1017) | previous: 2026-10-22b split-from-app.js (PIN window, organizer dashboard (OrgApp) and event add/list screen; code moved here unchanged)
+// NC BLAST organizer.js | part 5 of 6 (load order is set in index.html) | last updated: 2026-12-11a | match-ended-flags (flag 1040): a finished match shows a green MATCH ENDED line on its stadium card in Station Queues (with a chime and a Got it button) | previous: 2026-11-11c | matchmason-events (flag 1038): MatchMason (matchmason.com) events work like WCB events - slug mm-<id>, final set scores only (organizer side: Load from MatchMason link, MM pill, labels) | retired flags 1013-1017 and 1036 (database sending, match timing, cloud error files, submit check + notifications, Next Action popup are now permanent; old code paths removed); 1033 folded into 1032 and 1037 into 1034 | previous: 2026-11-11a | part-requests (flag 1037: the Notifications tab lists judges' New Part requests for this event at the top, with the name to correct and Add part / Decline; pending requests count in the red badge; decided ones go under Resolved) | previous: 2026-11-10b | retired flags 1001-1006, 1012, 1027 (now permanent) | previous:2026-10-30a | station-live-row (each Station Queue module shows its current live match, score and judge) | previous: 2026-10-27a notifications-tab-and-queue-auto-add (flag 1017) | previous: 2026-10-22b split-from-app.js (PIN window, organizer dashboard (OrgApp) and event add/list screen; code moved here unchanged)
 function PinModal({
   title,
   subtitle,
@@ -1204,6 +1204,122 @@ function OrgApp({
       }).catch(() => {});
     });
   }, [pairings, liveSlots, stationQueues, queuesGenerated, stadiumCount]);
+
+  // ── Match-ended flags (flag 1040) ────────────────────────────────────
+  // When a match at a stadium is finished (the judge submitted it), that stadium's card shows a green MATCH ENDED line until the TO taps
+  // Got it, and a short chime plays. Judges never have to walk over to say a match is done.
+  const [endedFlags, setEndedFlags] = useState([]);   // [{ id, letter, p1, p2, a, b, at }] newest first; letter null = stadium not known
+  const [endedSound, setEndedSound] = useState(() => { try { return localStorage.getItem("ncblast-ended-sound") !== "off"; } catch (e) { return true; } });
+  const endedRef = React.useRef([]);          // same list as endedFlags (so updates never read a stale copy)
+  const endedBaseRef = React.useRef(null);    // { slug, ids } matches already finished when this screen opened (they do not get a flag)
+  const endedSeenRef = React.useRef({});      // matchId -> { letter, judge, p1, p2, sets } remembered while the match was queued or live
+  const endedAudioRef = React.useRef(null);
+  const endedSoundOnRef = React.useRef(true);
+  endedSoundOnRef.current = endedSound;
+  const updateEnded = fn => {
+    const next = fn(endedRef.current);
+    endedRef.current = next;
+    setEndedFlags(next);
+    try { localStorage.setItem("ncblast-ended-flags-" + slug, JSON.stringify(next)); } catch (e) {}
+  };
+  const dismissEnded = id => updateEnded(list => list.filter(f => String(f.id) !== String(id)));
+  const clearEnded = () => updateEnded(() => []);
+  const endedChime = () => {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ctx = endedAudioRef.current || (endedAudioRef.current = new AC());
+      if (ctx.state === "suspended") ctx.resume();
+      const t = ctx.currentTime;
+      [[880, 0], [1175, 0.17]].forEach(([freq, delay]) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "sine"; o.frequency.value = freq;
+        g.gain.setValueAtTime(0.0001, t + delay);
+        g.gain.exponentialRampToValueAtTime(0.2, t + delay + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + delay + 0.4);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(t + delay); o.stop(t + delay + 0.45);
+      });
+    } catch (e) {}
+  };
+  // Browsers only allow sound after the person has tapped the page once: the first tap anywhere wakes the audio up.
+  React.useEffect(() => {
+    if (!ff(1040)) return;
+    const wake = () => {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!endedAudioRef.current) endedAudioRef.current = new AC();
+        if (endedAudioRef.current.state === "suspended") endedAudioRef.current.resume();
+      } catch (e) {}
+    };
+    document.addEventListener("pointerdown", wake);
+    return () => document.removeEventListener("pointerdown", wake);
+  }, []);
+  // Load the flags still waiting from earlier (this device, this event, last 12 hours).
+  React.useEffect(() => {
+    if (!ff(1040) || !slug) return;
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem("ncblast-ended-flags-" + slug) || "[]"); } catch (e) {}
+    const cutoff = Date.now() - 12 * 3600 * 1000;
+    list = Array.isArray(list) ? list.filter(f => f && f.id != null && f.at > cutoff) : [];
+    endedRef.current = list;
+    setEndedFlags(list);
+    endedBaseRef.current = null;
+    endedSeenRef.current = {};
+  }, [slug]);
+  // Watch for matches that just became finished.
+  React.useEffect(() => {
+    if (!ff(1040) || !slug || !Array.isArray(pairings) || pairings.length === 0) return;
+    const seen = endedSeenRef.current;
+    Object.keys(stationQueues || {}).forEach(l => (stationQueues[l] || []).forEach(id => {
+      const k = String(id);
+      seen[k] = Object.assign(seen[k] || {}, { letter: l });
+    }));
+    liveSlots.forEach(sl => {
+      const st = sl && sl.state;
+      if (!st || st.challongeMatchId == null || st.abandoned) return;
+      const k = String(st.challongeMatchId);
+      seen[k] = Object.assign(seen[k] || {}, { judge: st.judge || "", p1: st.p1, p2: st.p2, sets: Array.isArray(st.sets) ? st.sets.slice() : null });
+    });
+    const complete = pairings.filter(m => m.state === "complete" && m.id != null);
+    const base = endedBaseRef.current;
+    if (!base || base.slug !== slug) {   // first look at this event: everything already finished is old news
+      endedBaseRef.current = { slug, ids: new Set(complete.map(m => String(m.id))) };
+      return;
+    }
+    const fresh = complete.filter(m => !base.ids.has(String(m.id)));
+    if (fresh.length === 0) return;
+    fresh.forEach(m => base.ids.add(String(m.id)));
+    const added = [];
+    fresh.forEach(m => {
+      const id = String(m.id);
+      if (endedRef.current.some(f => String(f.id) === id)) return;
+      const info = seen[id] || {};
+      let letter = info.letter || null;
+      if (!letter && info.judge) letter = getStadiumLetter(info.judge) || null;
+      // final sets: counted from the score line when there is one ("4-2,3-4,4-1"), otherwise the last scoreboard seen
+      let a = null, b = null;
+      if (m.scores_csv) {
+        a = 0; b = 0;
+        String(m.scores_csv).split(",").forEach(part => {
+          const x = part.split("-").map(n => parseInt(n, 10));
+          if (x.length === 2 && isFinite(x[0]) && isFinite(x[1])) { if (x[0] > x[1]) a++; else if (x[1] > x[0]) b++; }
+        });
+      } else if (info.sets) { a = info.sets[0]; b = info.sets[1]; }
+      added.push({ id, letter, p1: m.player1_name || info.p1 || "?", p2: m.player2_name || info.p2 || "?", a, b, at: Date.now() });
+    });
+    if (added.length === 0) return;
+    updateEnded(list => added.reverse().concat(list));
+    if (endedSoundOnRef.current) endedChime();
+  }, [pairings, liveSlots, stationQueues]);
+  // Tab title shows how many are waiting, for when the TO is on another tab.
+  const endedBaseTitleRef = React.useRef(null);
+  React.useEffect(() => {
+    if (!ff(1040)) return;
+    if (endedBaseTitleRef.current === null) endedBaseTitleRef.current = document.title;
+    document.title = endedFlags.length > 0 ? "(" + endedFlags.length + " ended) " + endedBaseTitleRef.current : endedBaseTitleRef.current;
+  }, [endedFlags]);
   // Red number on the Notifications tab: things the TO has to act on (not the quiet "added to a queue" notes).
   const partReqPending = ff(1034) ? partReqs.filter(r => r.status === "pending") : [];
   const notifBadgeCount = notifs.filter(n => !n.resolved && (n.type === "bracket-send" || n.type === "error")).length + partReqPending.length;
@@ -3761,6 +3877,45 @@ function OrgApp({
     const freeAt = letter => judgesAt(letter).filter(u => !isLive(getBN(u))).length;
     const floatersFree = floaterUsers.filter(u => !isLive(getBN(u))).length;
 
+    // Match-ended flags (flag 1040)
+    const endedAgo = f => { const mins = Math.floor((Date.now() - f.at) / 60000); return mins < 1 ? "just now" : mins + " min ago"; };
+    const endedScoreText = f => f.p1 + (f.a != null && f.b != null ? " " + f.a + "\u2013" + f.b + " " : " vs ") + f.p2;
+    const endedLine = (f, showLetter) => React.createElement("div", {
+      key: f.id,
+      style: { display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }
+    }, React.createElement("span", {
+      style: { fontSize: 9, fontWeight: 900, padding: '2px 6px', borderRadius: 5, background: '#16A34A', color: '#fff', letterSpacing: 0.5 }
+    }, showLetter ? "ENDED \u00B7 " + (f.letter || "?") : "MATCH ENDED"), React.createElement("span", {
+      style: { fontSize: 12, fontWeight: 800, color: '#fff' }
+    }, endedScoreText(f)), React.createElement("span", {
+      style: { fontSize: 10, fontWeight: 600, color: '#BBF7D0' }
+    }, endedAgo(f)), React.createElement("button", {
+      onClick: () => dismissEnded(f.id),
+      style: { marginLeft: 'auto', fontSize: 10, fontWeight: 800, padding: '3px 10px', borderRadius: 6, border: '1px solid #86EFAC', background: 'transparent', color: '#fff', cursor: 'pointer' }
+    }, "Got it"));
+    const endedLetters = new Set(STADIUM_LETTERS);
+    const endedLoose = ff(1040) ? endedFlags.filter(f => !f.letter || !endedLetters.has(f.letter)) : [];   // stadium not known (or no longer in the list)
+    const endedStrip = !ff(1040) ? null : React.createElement("div", {
+      style: { display: 'flex', flexDirection: 'column', gap: 6, margin: '0 0 10px' }
+    }, React.createElement("div", {
+      style: { display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }
+    }, React.createElement("span", {
+      style: { fontSize: 10, fontWeight: 700, color: 'var(--text-faint)', textTransform: 'uppercase', letterSpacing: 1 }
+    }, "Match-ended alerts"), React.createElement("button", {
+      onClick: () => {
+        const on = !endedSound;
+        setEndedSound(on);
+        try { localStorage.setItem("ncblast-ended-sound", on ? "on" : "off"); } catch (e) {}
+        if (on) endedChime();
+      },
+      style: { fontSize: 10, fontWeight: 800, padding: '3px 10px', borderRadius: 6, border: '1px solid var(--border)', background: endedSound ? '#14532D' : 'transparent', color: endedSound ? '#fff' : 'var(--text-muted)', cursor: 'pointer' }
+    }, endedSound ? "\uD83D\uDD14 Sound on" : "\uD83D\uDD15 Sound off"), endedFlags.length > 0 && React.createElement("button", {
+      onClick: () => clearEnded(),
+      style: { fontSize: 10, fontWeight: 800, padding: '3px 10px', borderRadius: 6, border: '1px solid var(--border)', background: 'transparent', color: 'var(--text-muted)', cursor: 'pointer' }
+    }, "Clear all (" + endedFlags.length + ")")), endedLoose.length > 0 && React.createElement("div", {
+      style: { display: 'flex', flexDirection: 'column', gap: 4, padding: '6px 10px', borderRadius: 8, background: '#14532D', border: '1px solid #16A34A' }
+    }, endedLoose.slice(0, 5).map(f => endedLine(f, true))));
+
     // Match classification (used for display badges)
     const classifyM = m => {
       const p1j = isJudgeName(m.player1_name);
@@ -4229,7 +4384,7 @@ function OrgApp({
         color: 'var(--text-faint)',
         margin: 0
       }
-    }, "Tap Generate Queues to build a suggested match order for each station based on judge assignments.")), queuesGenerated && /*#__PURE__*/React.createElement("div", {
+    }, "Tap Generate Queues to build a suggested match order for each station based on judge assignments.")), queuesGenerated && endedStrip, queuesGenerated && /*#__PURE__*/React.createElement("div", {
       style: {
         display: 'grid',
         gridTemplateColumns: 'repeat(2,1fr)',
@@ -4251,6 +4406,12 @@ function OrgApp({
         return st && !st.abandoned;
       })()) || null;
       const liveSt = liveMatch ? getLiveState(liveMatch) : null;
+      const endedHere = ff(1040) ? endedFlags.filter(f => f.letter === letter) : [];
+      const endedRowEl = endedHere.length === 0 ? null : React.createElement("div", {
+        style: { padding: '7px 13px', background: '#14532D', borderBottom: '1px solid #16A34A', display: 'flex', flexDirection: 'column', gap: 5 }
+      }, endedHere.slice(0, 3).map(f => endedLine(f, false)), endedHere.length > 3 && React.createElement("span", {
+        style: { fontSize: 10, fontWeight: 700, color: '#BBF7D0' }
+      }, "+" + (endedHere.length - 3) + " more ended here"));
       const liveSets = liveSt && Array.isArray(liveSt.sets) ? liveSt.sets : [0, 0];
       const livePts = liveSt && Array.isArray(liveSt.pts) ? liveSt.pts : [0, 0];
       const liveRow = /*#__PURE__*/React.createElement("div", {
@@ -4307,7 +4468,8 @@ function OrgApp({
         key: letter,
         style: {
           borderRadius: 12,
-          border: `2px solid ${sc.bg}40`,
+          border: endedHere.length > 0 ? '2px solid #16A34A' : `2px solid ${sc.bg}40`,
+          boxShadow: endedHere.length > 0 ? '0 0 0 3px rgba(22,163,74,0.35)' : 'none',
           overflow: 'hidden'
         }
       }, /*#__PURE__*/React.createElement("div", {
@@ -4360,7 +4522,7 @@ function OrgApp({
           color: sc.bg,
           fontWeight: 700
         }
-      }, visibleIds.length, " queued")), liveRow, /*#__PURE__*/React.createElement("div", {
+      }, visibleIds.length, " queued")), liveRow, endedRowEl, /*#__PURE__*/React.createElement("div", {
         style: {
           padding: '8px 10px',
           background: 'var(--surface)'
