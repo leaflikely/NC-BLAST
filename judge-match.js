@@ -1,4 +1,4 @@
-// NC BLAST judge-match.js | part 4 of 6 (load order is set in index.html) | last updated: 2026-12-23 | player-decks (flag 1041): Scan player deck button on the Record decks screen | previous: 2026-11-11g | matchmason-events (flag 1038): MatchMason (matchmason.com) events work like WCB events - slug mm-<id>, final set scores only (judge side: match list, final-score send, labels) | retired flags 1013-1017 and 1036 (database sending, match timing, cloud error files, submit check + notifications, Next Action popup are now permanent; old code paths removed); 1033 folded into 1032 and 1037 into 1034 | previous: 2026-11-11e | retired flags 1008, 1009, 1011, 1020, 1022-1026, 1028-1030 (the stream overlay features are now permanent; old code paths removed) | previous: 2026-11-11d | new-part-requests (flag 1037: a New Part button at the end of every part list in the new deck builder (and under a search with no match); the judge types the name and waits while an organizer of the event adds or declines it in Org view > Notifications; once added it goes into the combo by itself) | previous: 2026-11-11c | deck-check-looks-good + own-buttons (deck builder check button says Looks Good and it and Show deck can be tapped right away; Own finish buttons say just Own, and on the new score pad the name and the +2/+3 sit side by side in bigger text) | previous: 2026-11-11b | next-action-popup (flag 1036, on by default: right after the judge submits, a "Next Action?" popup with New Match (main choice, waits for the bracket like the page button), Stay Here, and Finished this round. (only with a stream channel; starts the between-round standby slides)) | previous: 2026-11-11a | deck-order-redesign (flag 1035: the order screen call picks DeckOrderV2 from screens.js when the flag is on, and passes dark mode to it) | previous: 2026-11-10e | cx-picture-guide-new-parts (Picture guide lists Hurricane and Tread with the CXE blades, Tough with the over blades, Quell with the assist blades) | previous: 2026-11-10d | cxe-tag-dark-mode (flag 1034: the small CXE tag on the CX main blade buttons uses dark text in dark mode, it was white on near-white) | previous: 2026-11-10c | deck-builder-redesign (flag 1034, on by default: new Record decks screen from the teammate mock-up - deck always on screen, whole-combo search, ratchet grid, CX steps - then each player checks and confirms their own deck, with a hidden screen between them; Fast Blast uses it too; the old deck review and pickers stay as the flag-off path) | previous: 2026-11-10b | retired flags 1001-1006, 1012, 1027 (now permanent) | previous:2026-11-08c | score-pad-battle-screen (flag 1033, whole battle screen in the new layout, Own plus text in opponent colour) | previous: 2026-11-08a | score-pad-result-and-confirm (flag 1032, off by default: the Match result screen and the player tap-to-confirm screen get the new look from the Claude Design mock-up; drawing only, scoring and submitting are untouched) | previous: 2026-11-03d | graphic-pool-stage-1 (flag 1023: the judge app also sends the overlay the battle count of the match, whether the event is Swiss, and how many matches of this round have not started; it refreshes the bracket every 30 seconds during a match) | previous: 2026-11-03b | overlay-records (flag 1022: the judge app looks up the bracket's finished matches when a match starts and sends the stream overlay the round label and each player's match record (W-L) for its new second post-battle graphic; 0-0 when it cannot) | previous: 2026-11-03a | menu-cleanup-and-stream-flip (judge scorer: the ? report button and the dark mode toggle moved into the cog menu; the Reset-set button now reads "Set"; new cog menu button "Swap Stream Position" flips left and right on the stream overlay only, and the judge's own Swap button no longer touches the overlay) | previous: 2026-11-02a | overlay-set-winners (flag 1020: the overlay payload now lists who won each finished set, in order, so the stream overlay can colour set dot 1 for the set 1 winner) | previous: 2026-10-29d simple-match-history (post-game Match History defaults to names + "+points" with a check button for Full Stat View) | previous: 2026-10-29c confirm-names-black-crown (player names in black and a crown beside the winner on the tap-confirm screen) | previous: 2026-10-29b confirm-screen-scores (final match + per-set scores shown on the two-player tap-confirm screen) | previous: 2026-10-29a die-roll-wording (priority question now reads "Who Won the Die Roll?") | 2026-10-27a submit-check-and-notifications (flag 1017: confirm score with the bracket site, lock New Match until confirmed, escape button tells the TO) | previous: 2026-10-22b split-from-app.js (MatchScreen (the judge scoring screen) and its confirm window; code moved here unchanged)
+// NC BLAST judge-match.js | part 4 of 6 (load order is set in index.html) | last updated: 2026-12-23b | player-decks: mydeck.html now uses this same deck builder (props.solo, one deck, no check step) | previous: 2026-12-23 | player-decks (flag 1041): Scan player deck button on the Record decks screen | previous: 2026-11-11g | matchmason-events (flag 1038): MatchMason (matchmason.com) events work like WCB events - slug mm-<id>, final set scores only (judge side: match list, final-score send, labels) | retired flags 1013-1017 and 1036 (database sending, match timing, cloud error files, submit check + notifications, Next Action popup are now permanent; old code paths removed); 1033 folded into 1032 and 1037 into 1034 | previous: 2026-11-11e | retired flags 1008, 1009, 1011, 1020, 1022-1026, 1028-1030 (the stream overlay features are now permanent; old code paths removed) | previous: 2026-11-11d | new-part-requests (flag 1037: a New Part button at the end of every part list in the new deck builder (and under a search with no match); the judge types the name and waits while an organizer of the event adds or declines it in Org view > Notifications; once added it goes into the combo by itself) | previous: 2026-11-11c | deck-check-looks-good + own-buttons (deck builder check button says Looks Good and it and Show deck can be tapped right away; Own finish buttons say just Own, and on the new score pad the name and the +2/+3 sit side by side in bigger text) | previous: 2026-11-11b | next-action-popup (flag 1036, on by default: right after the judge submits, a "Next Action?" popup with New Match (main choice, waits for the bracket like the page button), Stay Here, and Finished this round. (only with a stream channel; starts the between-round standby slides)) | previous: 2026-11-11a | deck-order-redesign (flag 1035: the order screen call picks DeckOrderV2 from screens.js when the flag is on, and passes dark mode to it) | previous: 2026-11-10e | cx-picture-guide-new-parts (Picture guide lists Hurricane and Tread with the CXE blades, Tough with the over blades, Quell with the assist blades) | previous: 2026-11-10d | cxe-tag-dark-mode (flag 1034: the small CXE tag on the CX main blade buttons uses dark text in dark mode, it was white on near-white) | previous: 2026-11-10c | deck-builder-redesign (flag 1034, on by default: new Record decks screen from the teammate mock-up - deck always on screen, whole-combo search, ratchet grid, CX steps - then each player checks and confirms their own deck, with a hidden screen between them; Fast Blast uses it too; the old deck review and pickers stay as the flag-off path) | previous: 2026-11-10b | retired flags 1001-1006, 1012, 1027 (now permanent) | previous:2026-11-08c | score-pad-battle-screen (flag 1033, whole battle screen in the new layout, Own plus text in opponent colour) | previous: 2026-11-08a | score-pad-result-and-confirm (flag 1032, off by default: the Match result screen and the player tap-to-confirm screen get the new look from the Claude Design mock-up; drawing only, scoring and submitting are untouched) | previous: 2026-11-03d | graphic-pool-stage-1 (flag 1023: the judge app also sends the overlay the battle count of the match, whether the event is Swiss, and how many matches of this round have not started; it refreshes the bracket every 30 seconds during a match) | previous: 2026-11-03b | overlay-records (flag 1022: the judge app looks up the bracket's finished matches when a match starts and sends the stream overlay the round label and each player's match record (W-L) for its new second post-battle graphic; 0-0 when it cannot) | previous: 2026-11-03a | menu-cleanup-and-stream-flip (judge scorer: the ? report button and the dark mode toggle moved into the cog menu; the Reset-set button now reads "Set"; new cog menu button "Swap Stream Position" flips left and right on the stream overlay only, and the judge's own Swap button no longer touches the overlay) | previous: 2026-11-02a | overlay-set-winners (flag 1020: the overlay payload now lists who won each finished set, in order, so the stream overlay can colour set dot 1 for the set 1 winner) | previous: 2026-10-29d simple-match-history (post-game Match History defaults to names + "+points" with a check button for Full Stat View) | previous: 2026-10-29c confirm-names-black-crown (player names in black and a crown beside the winner on the tap-confirm screen) | previous: 2026-10-29b confirm-screen-scores (final match + per-set scores shown on the two-player tap-confirm screen) | previous: 2026-10-29a die-roll-wording (priority question now reads "Who Won the Die Roll?") | 2026-10-27a submit-check-and-notifications (flag 1017: confirm score with the bracket site, lock New Match until confirmed, escape button tells the TO) | previous: 2026-10-22b split-from-app.js (MatchScreen (the judge scoring screen) and its confirm window; code moved here unchanged)
 // FLAG 1020: who won each finished set, oldest first (0 = player 1, 1 = player 2), for the
 // stream overlay's set dots. Built from the per-set scores. Any win the scores don't list yet
 // (the set that was just won: its score is saved a moment after the overlay push) is added at
@@ -1298,7 +1298,9 @@ function DeckBuilderV2(props) {
     if (p === "ratchet") return !(c.blade && builtInRatchet.has(c.blade));
     return !(c.ratchet && builtInBit.has(c.ratchet));
   }
-  const s = props.st || ncbdbInitState(d1, d2, need);
+  // FLAG 1041: props.solo = the player page (mydeck.html) using this same builder for one deck, with no check step.
+  const solo = props.solo || null;
+  const s = props.st || ncbdbInitState(d1, solo ? d1 : d2, need);
   function nextEmpty(deck) {
     for (let c = 0; c < 3; c++) for (const p of NCBDB_PARTS) if (need(deck[c], p) && !deck[c][p]) return { c, p };
     return null;
@@ -1453,13 +1455,13 @@ function DeckBuilderV2(props) {
     let who = player, active = nextEmpty(nd[player]), msg = note || "";
     let deckDone = false;
     if (!active) {
-      const o = ncbdbOther(player), gap = nextEmpty(nd[o]);
+      const o = ncbdbOther(player), gap = !solo && nextEmpty(nd[o]);
       // FLAG 1039: the full-screen picker closes at the end of each player's deck so it can be
       // reviewed; the other player starts from the Go to button. Off: move straight on.
       if (gap && ff(1039)) { deckDone = true; msg = msg || `${P[player].name}'s deck is done.`; }
       else if (gap) { who = o; active = gap; msg = `${P[player].name}'s deck is done. Now ${P[o].name}'s.`; }
     }
-    if (!active && !deckDone) {
+    if (!active && !deckDone && !solo) {
       // Both decks are built. The check starts with the player whose deck is already on screen,
       // so no other deck ever appears without a deliberate tap.
       const ck = S.check;
@@ -1802,7 +1804,7 @@ function DeckBuilderV2(props) {
      A part is missing from the lists: the judge types its name and it goes to the Worker for this event. The judge
      waits on a sheet until the organizer (owner or a head judge) adds or declines it in Org view > Notifications.
      Once added, the part joins the lists on this phone at once and goes into the combo being built. */
-  const reqOn = ff(1034);
+  const reqOn = ff(1034) && !props.solo;
   const req = s.req || null;
   const liveRef = useRef(null);
   liveRef.current = { setReq, finishReq };
@@ -2020,8 +2022,10 @@ function DeckBuilderV2(props) {
     else if (stage === "cover") backLabel = `Back to ${P[ck.order[0]].name}'s deck`;
     const step = stage === "check" ? `${ck.i + 1} of 2` : (stage === "cover" ? "1 of 2 done" : "");
     return [
-      h("button", { key: "b", className: "icon-btn", type: "button", "aria-label": backLabel, onClick: tap("back", back) }, ncbdbIcon("back", 22, 2.2)),
-      h("h1", { key: "t", className: "bar-title" }, building ? (eventFast ? "Record blades" : "Record decks") : (eventFast ? "Check blades" : "Check decks")),
+      solo ? null : h("button", { key: "b", className: "icon-btn", type: "button", "aria-label": backLabel, onClick: tap("back", back) }, ncbdbIcon("back", 22, 2.2)),
+      h("h1", { key: "t", className: "bar-title", style: solo ? { paddingLeft: 12 } : undefined }, solo ? "Deck" : building ? (eventFast ? "Record blades" : "Record decks") : (eventFast ? "Check blades" : "Check decks")),
+      solo ? h("span", { key: "st", className: "pill", role: "status" }, solo.status) : null,
+      solo ? h("button", { key: "qr", className: "bar-btn", type: "button", onClick: tap("qr", solo.onQr) }, "QR code") : null,
       step ? h("span", { key: "p", className: "pill" }, step) : null,
       fixing ? h("button", { key: "c", className: "bar-btn", type: "button", onClick: tap("back", back) }, "Cancel")
         : building ? h("button", { key: "u", className: "bar-btn", type: "button", disabled: !s.hist.length, onClick: tap("undo", undo) }, ncbdbIcon("undo", 18, 2), "Undo") : null,
@@ -2230,7 +2234,7 @@ function DeckBuilderV2(props) {
     if (r.length) out.push(h("div", { key: "rl", className: "label" }, "Ratchets"), h("div", { key: "rg", className: "grid g5 mb" }, r.map(n => chip("ratchet", n))));
     if (x.length) out.push(h("div", { key: "xl", className: "label" }, "Bits"), h("div", { key: "xg", className: "grid g3 mb" }, x.map(n => chip("bit", n))));
     if (!b.length && !r.length && !x.length) {
-      out.push(h("div", { key: "none", className: "none" }, reqOn ? `Nothing matches "${qq}". Check the spelling, or ask for it with New Part.` : `Nothing matches "${qq}". Check the spelling, or add the part in the parts library.`));
+      out.push(h("div", { key: "none", className: "none" }, reqOn ? `Nothing matches "${qq}". Check the spelling, or ask for it with New Part.` : `Nothing matches "${qq}". Check the spelling, or ${solo ? "ask an organizer to add the part" : "add the part in the parts library"}.`));
     }
     // Also under results: the part searched for may still be missing (the search matched something else).
     out.push(newPartBtn(eventFast ? ["blade"] : ["blade", "ratchet", "bit"], qq.replace(/(^|\s)(\S)/g, (m0, sp, c) => sp + c.toUpperCase()), a.p));
@@ -2258,6 +2262,10 @@ function DeckBuilderV2(props) {
       h("button", { className: "fs-close", type: "button", "aria-label": "Close the picker", onClick: tap("close-picker", closePicker) }, ncbdbIcon("x", 20, 2.4)));
   }
   function deckDoneBody() {
+    if (solo) return h("div", { className: "card" },
+      h("h2", { className: "card-title", tabIndex: -1, "data-focus": "" }, "Your deck is complete"),
+      h("p", { className: "card-text" }, "Tap any part above to change it. Changes save by themselves."),
+      h("button", { className: "card-btn", type: "button", onClick: tap("qr", solo.onQr) }, "Show my QR code"));
     const o = ncbdbOther(s.player), both = bothBuiltOf(decks);
     return h("div", { className: "card" },
       h("h2", { className: "card-title", tabIndex: -1, "data-focus": "" }, `${P[s.player].name}'s ${eventFast ? "blades are" : "deck is"} complete`),
@@ -2314,12 +2322,12 @@ function DeckBuilderV2(props) {
     const items = [];
     const close = fn => () => { fn(); };
     if (building && !ck) items.push(h("button", { key: "cd", className: "menu-item danger", type: "button", role: "menuitem", onClick: tap("clear-deck", close(clearDeck)) }, ncbdbIcon("trash", 18, 2), h("span", { className: "mi-text" }, eventFast ? "Clear these blades" : "Clear this deck")));
-    items.push(h("button", { key: "so", className: "menu-item danger", type: "button", role: "menuitem", onClick: tap("start-over", startOver) }, ncbdbIcon("restart", 18, 2), h("span", { className: "mi-text" }, "Start over")));
-    items.push(h("button", { key: "hd", className: "menu-item", type: "button", role: "menuitemcheckbox", "aria-checked": s.hide, onClick: tap("toggle-hide", toggleHide) },
+    if (!solo) items.push(h("button", { key: "so", className: "menu-item danger", type: "button", role: "menuitem", onClick: tap("start-over", startOver) }, ncbdbIcon("restart", 18, 2), h("span", { className: "mi-text" }, "Start over")));
+    if (!solo) items.push(h("button", { key: "hd", className: "menu-item", type: "button", role: "menuitemcheckbox", "aria-checked": s.hide, onClick: tap("toggle-hide", toggleHide) },
       ncbdbIcon("eyeOff", 18, 2), h("span", { className: "mi-text" }, "Hide decks between players"), h("span", { className: "switch" + (s.hide ? " on" : ""), "aria-hidden": "true" })));
     if (props.toggleDark) items.push(h("button", { key: "dk", className: "menu-item", type: "button", role: "menuitemcheckbox", "aria-checked": !!dark, onClick: tap("dark", () => props.toggleDark()) },
       ncbdbIcon("moon", 18, 2), h("span", { className: "mi-text" }, "Dark mode"), h("span", { className: "switch" + (dark ? " on" : ""), "aria-hidden": "true" })));
-    items.push(h("button", { key: "rp", className: "menu-item", type: "button", role: "menuitem", onClick: tap("report", () => { setUi({ menu: false }); if (window.__ncbOpenBugReport) window.__ncbOpenBugReport(); }) }, ncbdbIcon("flag", 18, 2), h("span", { className: "mi-text" }, "Report a problem")));
+    if (!solo) items.push(h("button", { key: "rp", className: "menu-item", type: "button", role: "menuitem", onClick: tap("report", () => { setUi({ menu: false }); if (window.__ncbOpenBugReport) window.__ncbOpenBugReport(); }) }, ncbdbIcon("flag", 18, 2), h("span", { className: "mi-text" }, "Report a problem")));
     return items;
   }
 
@@ -2455,9 +2463,9 @@ function DeckBuilderV2(props) {
         s.menu ? h("div", { className: "menu-backdrop", onClick: tap("menu-close", () => setUi({ menu: false })) }) : null,
         s.menu ? h("div", { className: "menu", ref: menuRef, role: "menu", "aria-label": "More options" }, menuItems()) : null),
       h("main", { className: "main" },
-        h("div", { className: "tabs", ref: R.tabs, hidden: !(building && !ck) || fsPick }, building && !ck && !fsPick ? tabsEl() : null),
+        h("div", { className: "tabs", ref: R.tabs, hidden: !!solo || !(building && !ck) || fsPick }, !solo && building && !ck && !fsPick ? tabsEl() : null),
         h("div", { className: "deck", ref: R.deck, hidden: !building || fsPick }, building && !fsPick ? deckEl() : null,
-          ff(1041) && building && !ck && !fsPick ? h("button", { className: "link-btn", type: "button", style: { margin: "6px auto 0", display: "flex" }, onClick: tap("scan-deck", () => setScanOpen(true)) }, "\uD83D\uDCF7 Scan player deck") : null),
+          ff(1041) && !solo && building && !ck && !fsPick ? h("button", { className: "link-btn", type: "button", style: { margin: "6px auto 0", display: "flex" }, onClick: tap("scan-deck", () => setScanOpen(true)) }, "\uD83D\uDCF7 Scan player deck") : null),
         h("div", { className: "field", ref: R.field, hidden: !a },
           fsPick ? fsHeadEl() : null,
           h("div", { className: "prompt", ref: R.prompt, tabIndex: -1 }, promptEl),

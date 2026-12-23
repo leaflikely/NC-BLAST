@@ -1,308 +1,82 @@
 <!DOCTYPE html>
-<!-- NC BLAST mydeck.html | last updated: 2026-12-23 | player-decks (flag 1041): players save one deck and get a QR code the judge scans. Uses the part lists from core.js and the shared parts list. -->
+<!-- NC BLAST mydeck.html | last updated: 2026-12-23b | player-decks (flag 1041): players build one deck with the SAME deck builder judges use (DeckBuilderV2 in judge-match.js, solo mode) and get a QR code the judge scans. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>My BLAST Deck</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: #0F172A; color: #F1F5F9; font-family: system-ui, sans-serif; min-height: 100vh; }
-  main { max-width: 460px; margin: 0 auto; padding: 18px 14px 120px; display: flex; flex-direction: column; gap: 14px; }
-  h1 { font-size: 22px; }
-  p { color: #94A3B8; font-size: 14px; line-height: 1.45; }
-  [hidden] { display: none !important; }
-  input, select { width: 100%; padding: 13px 12px; border-radius: 12px; border: 1px solid #334155; background: #1E293B; color: #F1F5F9; font-size: 16px; }
-  button { font: inherit; font-weight: 800; border-radius: 12px; border: 1px solid #334155; background: #1E293B; color: #F1F5F9; padding: 13px 12px; cursor: pointer; }
-  button.main { background: #2563EB; border-color: #2563EB; }
-  button:disabled { opacity: .45; cursor: default; }
-  .card { background: #1E293B; border: 1px solid #334155; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
-  .row { display: flex; gap: 8px; }
-  .row > button { flex: 1; min-width: 0; background: #0F172A; font-size: 14px; overflow-wrap: anywhere; }
-  .row > button.empty { color: #64748B; border-style: dashed; }
-  .head { display: flex; justify-content: space-between; align-items: center; font-weight: 800; }
-  .head button { padding: 4px 10px; font-size: 12px; }
-  #qrbox { align-self: center; background: #fff; padding: 14px; border-radius: 14px; }
-  #qrbox img, #qrbox canvas { max-width: 100%; }
-  .bar { position: fixed; left: 0; right: 0; bottom: 0; background: #0F172A; border-top: 1px solid #334155; padding: 10px 14px; }
-  .bar > div { max-width: 432px; margin: 0 auto; display: flex; flex-direction: column; gap: 6px; }
-  #status { font-size: 13px; text-align: center; color: #94A3B8; }
-  #sheet { position: fixed; inset: 0; z-index: 10; background: #0F172A; display: flex; flex-direction: column; gap: 10px; padding: 14px; }
-  #list { flex: 1; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-content: start; }
-  #list button small { display: block; font-weight: 600; color: #94A3B8; }
-  #cxform { display: flex; flex-direction: column; gap: 10px; }
-  .tabs button.on { background: #2563EB; border-color: #2563EB; }
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:linear-gradient(180deg,#F8FAFC 0%,#EFF6FF 100%);
+    --bg-solid:#F8FAFC;
+    --surface:#ffffff;
+    --surface2:#F8FAFC;
+    --surface3:#F1F5F9;
+    --border:#E2E8F0;
+    --border2:#CBD5E1;
+    --text-primary:#1E293B;
+    --text-secondary:#475569;
+    --text-muted:#64748B;
+    --text-faint:#94A3B8;
+    --text-disabled:#CBD5E1;
+    --shadow:rgba(0,0,0,0.06);
+    --pill-bg:#F1F5F9;
+    --input-bg:#FAFAFA;
+    --accent:#EA580C;
+    --accent2:#F97316;
+    --green:#22C55E;
+    --blue:#3B82F6;
+    --red:#EF4444;
+    --purple:#A855F7;
+  }
+  body.dark{
+    --bg:linear-gradient(180deg,#0F172A 0%,#1E293B 100%);
+    --bg-solid:#0F172A;
+    --surface:#1E293B;
+    --surface2:#0F172A;
+    --surface3:#334155;
+    --border:#334155;
+    --border2:#475569;
+    --text-primary:#F1F5F9;
+    --text-secondary:#CBD5E1;
+    --text-muted:#94A3B8;
+    --text-faint:#64748B;
+    --text-disabled:#475569;
+    --shadow:rgba(0,0,0,0.3);
+    --pill-bg:#334155;
+    --input-bg:#1E293B;
+    --accent:#EA580C;
+    --accent2:#F97316;
+    --green:#22C55E;
+    --blue:#3B82F6;
+    --red:#EF4444;
+    --purple:#A855F7;
+  }
+  body{background:var(--bg);min-height:100vh;font-family:'Outfit',system-ui,sans-serif;color:var(--text-primary);overscroll-behavior:none;}
+  .pg{position:fixed;inset:0;z-index:100;overflow:auto;background:var(--bg-solid);padding:24px 16px;}
+  .pg>*{max-width:420px;margin:0 auto 14px;}
+  .pg .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px;}
+  .pg h1{font-size:22px;}
+  .pg p{color:var(--text-muted);font-size:14px;line-height:1.45;}
+  .pg input,.pg button{width:100%;font:inherit;font-size:16px;padding:13px 12px;border-radius:12px;border:1px solid var(--border2);background:var(--surface2);color:var(--text-primary);}
+  .pg button{font-weight:800;cursor:pointer;}
+  .pg button.main{background:#2563EB;border-color:#2563EB;color:#fff;}
+  .qrbox{align-self:center;background:#fff;padding:14px;border-radius:14px;}
+  .qrbox img,.qrbox canvas{max-width:100%;}
+  .retry{position:fixed;left:12px;right:12px;bottom:12px;z-index:60;padding:14px;border:none;border-radius:12px;background:#B91C1C;color:#fff;font:800 15px 'Outfit',sans-serif;}
 </style>
 </head>
 <body>
-<main>
-  <h1>My BLAST Deck</h1>
-
-  <form id="who" class="card">
-    <p>Type your name exactly as it appears on the bracket.</p>
-    <input id="name" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your name">
-    <button class="main" type="submit">Open my deck</button>
-    <p id="whomsg" role="status"></p>
-  </form>
-
-  <section id="deckview" hidden>
-    <div style="display:flex;flex-direction:column;gap:14px">
-      <div class="card">
-        <div class="head"><span id="pname"></span><button type="button" id="change">Not you?</button></div>
-        <div id="qrbox"></div>
-        <p>Screenshot this code. Changes save by themselves, and the judge gets your latest deck when they scan.</p>
-      </div>
-      <div id="combos" style="display:flex;flex-direction:column;gap:10px"></div>
-    </div>
-  </section>
-</main>
-
-<div class="bar" id="bar" hidden><div>
-  <div id="status" role="status"></div>
-  <button type="button" class="main" id="retry" hidden>Try saving again</button>
-</div></div>
-
-<div id="sheet" hidden role="dialog" aria-modal="true">
-  <div class="head"><span id="stitle"></span><button type="button" id="close">Close</button></div>
-  <div class="row tabs" id="tabs"></div>
-  <input id="search" placeholder="Search" autocomplete="off" autocapitalize="off" spellcheck="false">
-  <div id="cxform" hidden></div>
-  <div id="list"></div>
-</div>
-
+<div id="root"></div>
 <script src="/vendor/react.production.min.js"></script>
+<script src="/vendor/react-dom.production.min.js"></script>
 <script src="/flags.js"></script>
+<script src="/blade-images.js"></script>
 <script src="/core.js"></script>
+<script src="/judge-match.js"></script>
 <script src="/vendor/qrcode.min.js"></script>
-<script>
-(function () {
-  "use strict";
-  var SAVED_NAME = "ncblast-mydeck-name";
-  var $ = function (id) { return document.getElementById(id); };
-  var parts = mergeWithDefaults({});
-  var name = "";
-  var deck = [emptyCombo(), emptyCombo(), emptyCombo()];
-  var dirty = false;
-  var saving = false;
-  var open = null;   // { c, p } while the part list is showing
-  var tab = "std";
-  var cx = {};
-
-  // The shared parts list (parts organizers have added). The built-in list is used until it arrives.
-  fetch(OVERLAY_WORKER + "/parts").then(function (r) { return r.json(); }).then(function (d) {
-    if (d.ok && d.parts) parts = mergeWithDefaults(d.parts);
-  }).catch(function () {});
-
-  function el(tag, props, kids) {
-    var n = document.createElement(tag);
-    Object.assign(n, props || {});
-    (kids || []).forEach(function (k) { n.append(k); });
-    return n;
-  }
-  function clean(v) { return String(v || "").normalize("NFC").trim().replace(/\s+/g, " "); }
-
-  /* ---------- Rules (same as the judge screen: no part twice in one deck) ---------- */
-  function needs(c, p) {
-    if (p === "ratchet") return NO_RATCHET_BLADES.indexOf(c.blade) < 0;
-    if (p === "bit") return NO_BIT_RATCHETS.indexOf(c.ratchet) < 0;
-    return true;
-  }
-  function cxParts(blade) {
-    var x = parts.cx, w = String(blade || "").split(" ");
-    var e = -1;
-    w.forEach(function (s, i) { if (e < 0 && x.cxe_blades.indexOf(s) >= 0) e = i; });
-    if (e >= 0) {
-      if (e > 1 || w.length !== e + 3 || x.cxe_over.indexOf(w[e + 1]) < 0 || x.assist.indexOf(w[e + 2]) < 0) return null;
-      return { chip: e ? w[0] : "Standard", blade: w[e], over: w[e + 1], assist: w[e + 2] };
-    }
-    var chip = w.length === 3 ? w.shift() : "Standard";
-    if (w.length === 2 && x.gear_chips.indexOf(chip) >= 0 && x.cx_blades.indexOf(w[0]) >= 0 && x.assist.indexOf(w[1]) >= 0) return { chip: chip, blade: w[0], over: "", assist: w[1] };
-    return null;
-  }
-  function usedIn(p, value, except) {
-    if (!value || value === "No Ratchet") return -1;
-    for (var i = 0; i < 3; i++) if (i !== except && deck[i][p] === value) return i;
-    return -1;
-  }
-  function cxClash(blade, except) {
-    var mine = cxParts(blade);
-    if (!mine) return "";
-    for (var i = 0; i < 3; i++) {
-      var other = i === except ? null : cxParts(deck[i].blade);
-      if (!other) continue;
-      var keys = ["chip", "blade", "over", "assist"];
-      for (var k = 0; k < keys.length; k++) {
-        var v = mine[keys[k]];
-        if (v && v !== "Standard" && v === other[keys[k]]) return v + " is in combo " + (i + 1);
-      }
-    }
-    return "";
-  }
-
-  /* ---------- Deck ---------- */
-  function changed() {
-    dirty = true;
-    render();
-    save();
-  }
-  function setPart(value) {
-    var c = deck[open.c];
-    c[open.p] = value;
-    if (c.blade && !needs(c, "ratchet")) c.ratchet = null;
-    if (c.ratchet && !needs(c, "bit")) c.bit = null;
-    closeSheet();
-    changed();
-  }
-  function render() {
-    var box = $("combos");
-    box.textContent = "";
-    deck.forEach(function (c, i) {
-      var row = el("div", { className: "row" });
-      ["blade", "ratchet", "bit"].forEach(function (p) {
-        var na = !needs(c, p);
-        var label = c[p] || (na ? "Built in" : p.charAt(0).toUpperCase() + p.slice(1));
-        row.append(el("button", { type: "button", textContent: label, className: c[p] ? "" : "empty", disabled: na, onclick: function () { openSheet(i, p); } }));
-      });
-      var clear = el("button", { type: "button", textContent: "Clear", onclick: function () { deck[i] = emptyCombo(); changed(); } });
-      box.append(el("div", { className: "card" }, [el("div", { className: "head" }, [el("span", { textContent: "Combo " + (i + 1) }), clear]), row]));
-    });
-  }
-
-  /* ---------- Part list ---------- */
-  function openSheet(c, p) {
-    open = { c: c, p: p };
-    tab = "std";
-    cx = { chip: "Standard", blade: "", over: "", assist: "" };
-    var now = p === "blade" ? cxParts(deck[c].blade) : null;
-    if (now) { cx = now; tab = "cx"; }
-    $("search").value = "";
-    $("stitle").textContent = "Combo " + (c + 1) + ": pick the " + p;
-    $("sheet").hidden = false;
-    drawSheet();
-  }
-  function closeSheet() { open = null; $("sheet").hidden = true; }
-  function namesFor(p) {
-    var x = parts.cx;
-    if (p !== "blade") return ordered(parts[p + "s"], TOP10[p + "s"]);
-    if (tab === "cross") return x.crossover.slice().sort();
-    var other = [].concat(x.crossover, x.gear_chips, x.cx_blades, x.cxe_blades, x.cxe_over, x.assist);
-    return ordered(parts.blades.filter(function (n) { return other.indexOf(n) < 0; }), TOP10.blades);
-  }
-  // Popular parts first, in popularity order; the rest A to Z.
-  function ordered(all, top) {
-    var first = (top || []).filter(function (n) { return all.indexOf(n) >= 0; });
-    return first.concat(all.filter(function (n) { return first.indexOf(n) < 0; }).sort());
-  }
-  function drawSheet() {
-    var p = open.p, isCx = p === "blade" && tab === "cx";
-    var tabs = $("tabs");
-    tabs.textContent = "";
-    tabs.hidden = p !== "blade";
-    [["std", "Standard"], ["cx", "CX"], ["cross", "Crossover"]].forEach(function (t) {
-      tabs.append(el("button", { type: "button", textContent: t[1], className: tab === t[0] ? "on" : "", onclick: function () { tab = t[0]; drawSheet(); } }));
-    });
-    $("search").hidden = isCx;
-    $("list").hidden = isCx;
-    $("cxform").hidden = !isCx;
-    if (isCx) return drawCx();
-    var q = $("search").value.toLowerCase().replace(/[^a-z0-9]/g, "");
-    var list = $("list");
-    list.textContent = "";
-    list.scrollTop = 0;
-    namesFor(p).filter(function (n) { return n.toLowerCase().replace(/[^a-z0-9]/g, "").indexOf(q) >= 0; }).forEach(function (n) {
-      var u = usedIn(p, n, open.c);
-      var b = el("button", { type: "button", textContent: n, disabled: u >= 0, onclick: function () { setPart(n); } });
-      if (u >= 0) b.append(el("small", { textContent: "in combo " + (u + 1) }));
-      list.append(b);
-    });
-  }
-  function drawCx() {
-    var x = parts.cx, form = $("cxform");
-    var isCxe = x.cxe_blades.indexOf(cx.blade) >= 0;
-    if (!isCxe) cx.over = "";
-    form.textContent = "";
-    function pick(label, key, options) {
-      var s = el("select", { onchange: function () { cx[key] = s.value; drawCx(); } });
-      s.append(el("option", { value: "", textContent: "Pick " + label }));
-      options.forEach(function (o) { s.append(el("option", { value: o, textContent: o })); });
-      s.value = cx[key];
-      form.append(el("label", { textContent: label.charAt(0).toUpperCase() + label.slice(1) }), s);
-    }
-    pick("lock chip", "chip", x.gear_chips);
-    pick("main blade", "blade", x.cx_blades.concat(x.cxe_blades));
-    if (isCxe) pick("over blade", "over", x.cxe_over);
-    pick("assist blade", "assist", x.assist);
-    var done = cx.chip && cx.blade && cx.assist && (!isCxe || cx.over);
-    var full = done ? [cx.chip === "Standard" ? "" : cx.chip, cx.blade, cx.over, cx.assist].filter(Boolean).join(" ") : "";
-    var clash = full ? cxClash(full, open.c) : "";
-    if (clash) form.append(el("p", { textContent: clash + "." }));
-    form.append(el("button", { type: "button", className: "main", textContent: full ? "Use " + full : "Use this blade", disabled: !full || !!clash, onclick: function () { setPart(full); } }));
-  }
-
-  /* ---------- Load and save ---------- */
-  function load(who) {
-    $("whomsg").textContent = "Loading…";
-    return fetch(OVERLAY_WORKER + "/mydeck?u=" + encodeURIComponent(who), { cache: "no-store" })
-      .then(function (r) { return r.json(); })
-      .then(function (d) {
-        if (!d.ok) throw new Error();
-        name = who;
-        deck = [0, 1, 2].map(function (i) { return Object.assign(emptyCombo(), d.deck && d.deck.combos[i]); });
-        dirty = false;
-        try { localStorage.setItem(SAVED_NAME, who); } catch (e) {}
-        history.replaceState(null, "", "?u=" + encodeURIComponent(who));
-        $("who").hidden = true;
-        $("deckview").hidden = false;
-        $("bar").hidden = false;
-        $("pname").textContent = who;
-        $("status").textContent = d.deck ? "Saved" : "No saved deck yet";
-        $("qrbox").textContent = "";
-        new QRCode($("qrbox"), { text: location.origin + "/mydeck?u=" + encodeURIComponent(who), width: 220, height: 220, correctLevel: QRCode.CorrectLevel.M });
-        render();
-      })
-      .catch(function () { $("whomsg").textContent = "Could not load. Check your connection and try again."; });
-  }
-  // One save at a time, so an older deck can never land on top of a newer one.
-  function save() {
-    if (saving || !dirty) return;
-    saving = true;
-    dirty = false;
-    $("retry").hidden = true;
-    $("status").textContent = "Saving…";
-    fetch(OVERLAY_WORKER + "/mydeck", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ u: name, combos: deck }), signal: AbortSignal.timeout(8000) })
-      .then(function (r) { return r.json(); })
-      .then(function (d) {
-        if (!d.ok) throw new Error();
-        saving = false;
-        if (dirty) return save();
-        $("status").textContent = "Saved";
-      })
-      .catch(function () {
-        saving = false;
-        dirty = true;
-        $("status").textContent = "Not saved. Check your connection.";
-        $("retry").hidden = false;
-      });
-  }
-
-  $("who").onsubmit = function (e) { e.preventDefault(); var v = clean($("name").value); if (v) load(v); };
-  $("retry").onclick = save;
-  window.addEventListener("online", save);
-  $("close").onclick = closeSheet;
-  $("search").oninput = drawSheet;
-  $("change").onclick = function () {
-    if ((dirty || saving) && !confirm("Leave without saving your changes?")) return;
-    dirty = false;
-    saving = false;
-    try { localStorage.removeItem(SAVED_NAME); } catch (e) {}
-    location.href = location.pathname;
-  };
-  window.addEventListener("beforeunload", function (e) { if (dirty || saving) { e.preventDefault(); e.returnValue = ""; } });
-
-  var start = clean(new URLSearchParams(location.search).get("u"));
-  if (!start) { try { start = clean(localStorage.getItem(SAVED_NAME)); } catch (e) {} }
-  if (start) { $("name").value = start; load(start); }
-})();
-</script>
+<script src="/mydeck.js"></script>
 </body>
 </html>
