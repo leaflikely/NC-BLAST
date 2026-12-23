@@ -51,11 +51,16 @@ window.FEATURE_FLAGS = new Set([
   // 1038, // MatchMason events (organizer + judge): the org can load an event from a MatchMason (matchmason.com) link; judges pick its open matches and the final set scores go back to MatchMason when the match is submitted. Held OFF until the MM_API_KEY secret and the new MatchMason routes are in the Worker. A judge or organizer can try it on their own device from the gear menu > Feature Flags, or remove the // at the start of this line to turn it on for everyone. Events already loaded keep working with the flag off; it only shows or hides the Load from MatchMason link box.
   // 1039, // Full-screen part picker (judge, needs 1034): one Pick combo button per combo; the blade, ratchet and bit lists fill the whole screen and roll from part to part and combo to combo until the player's 3 combos are done, then the deck shows for review. Held OFF: try it on one device from the gear menu > Feature Flags first.
   // 1040, // Match-ended flags (organizer): when a judge finishes a match, that stadium's card in Station Queues shows a green MATCH ENDED line (who played, final sets, how long ago) and a short chime plays, so the TO does not have to be told. The line stays until the TO taps Got it. Sound can be muted with the Match-ended alerts button. Held OFF until tried at an event: a judge or organizer can try it on their own device from the gear menu > Feature Flags, or remove the // at the start of this line to turn it on for everyone.
+  1041, // Player decks: players save a deck at ncblast.pages.dev/mydeck and get a QR code; the judge's Record decks screen (needs 1034) gets a Scan player deck button that fills their side.
   1035, // Deck order redesign (judge): new Deck order screen for the first order of a set and every reshuffle. Both decks on one screen, taps only, then Check With Players (each player confirms their own order) or Looks good, start battles. Turn it off to get the old Set Deck Order screen back.
 ]);
 
 /* Shown in the Feature Flags menu. Keep in sync with the set above. */
 window.FEATURE_FLAG_INFO = {
+  1041: {
+    name: "Player deck QR codes (judge)",
+    desc: "Adds a Scan player deck button to the Record decks screen. Needs the Deck builder redesign (1034). Turn it off to hide the button."
+  },
   1040: {
     name: "Match-ended flags (organizer)",
     desc: "In Org view, Station Queues: when a judge finishes a match, that stadium's card turns green with MATCH ENDED, who played, the final sets and how long ago, and a short chime plays. Tap Got it to clear one, or Clear all. The Match-ended alerts button turns the sound on or off. The first tap on the page wakes the sound up (browser rule). Flags are kept on this device for 12 hours, and the tab title shows how many are waiting.",
