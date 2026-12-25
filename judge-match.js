@@ -1,4 +1,4 @@
-// NC BLAST judge-match.js | part 4 of 6 (load order is set in index.html) | last updated: 2026-12-23b | player-decks: mydeck.html now uses this same deck builder (props.solo, one deck, no check step) | previous: 2026-12-23 | player-decks (flag 1041): Scan player deck button on the Record decks screen | previous: 2026-11-11g | matchmason-events (flag 1038): MatchMason (matchmason.com) events work like WCB events - slug mm-<id>, final set scores only (judge side: match list, final-score send, labels) | retired flags 1013-1017 and 1036 (database sending, match timing, cloud error files, submit check + notifications, Next Action popup are now permanent; old code paths removed); 1033 folded into 1032 and 1037 into 1034 | previous: 2026-11-11e | retired flags 1008, 1009, 1011, 1020, 1022-1026, 1028-1030 (the stream overlay features are now permanent; old code paths removed) | previous: 2026-11-11d | new-part-requests (flag 1037: a New Part button at the end of every part list in the new deck builder (and under a search with no match); the judge types the name and waits while an organizer of the event adds or declines it in Org view > Notifications; once added it goes into the combo by itself) | previous: 2026-11-11c | deck-check-looks-good + own-buttons (deck builder check button says Looks Good and it and Show deck can be tapped right away; Own finish buttons say just Own, and on the new score pad the name and the +2/+3 sit side by side in bigger text) | previous: 2026-11-11b | next-action-popup (flag 1036, on by default: right after the judge submits, a "Next Action?" popup with New Match (main choice, waits for the bracket like the page button), Stay Here, and Finished this round. (only with a stream channel; starts the between-round standby slides)) | previous: 2026-11-11a | deck-order-redesign (flag 1035: the order screen call picks DeckOrderV2 from screens.js when the flag is on, and passes dark mode to it) | previous: 2026-11-10e | cx-picture-guide-new-parts (Picture guide lists Hurricane and Tread with the CXE blades, Tough with the over blades, Quell with the assist blades) | previous: 2026-11-10d | cxe-tag-dark-mode (flag 1034: the small CXE tag on the CX main blade buttons uses dark text in dark mode, it was white on near-white) | previous: 2026-11-10c | deck-builder-redesign (flag 1034, on by default: new Record decks screen from the teammate mock-up - deck always on screen, whole-combo search, ratchet grid, CX steps - then each player checks and confirms their own deck, with a hidden screen between them; Fast Blast uses it too; the old deck review and pickers stay as the flag-off path) | previous: 2026-11-10b | retired flags 1001-1006, 1012, 1027 (now permanent) | previous:2026-11-08c | score-pad-battle-screen (flag 1033, whole battle screen in the new layout, Own plus text in opponent colour) | previous: 2026-11-08a | score-pad-result-and-confirm (flag 1032, off by default: the Match result screen and the player tap-to-confirm screen get the new look from the Claude Design mock-up; drawing only, scoring and submitting are untouched) | previous: 2026-11-03d | graphic-pool-stage-1 (flag 1023: the judge app also sends the overlay the battle count of the match, whether the event is Swiss, and how many matches of this round have not started; it refreshes the bracket every 30 seconds during a match) | previous: 2026-11-03b | overlay-records (flag 1022: the judge app looks up the bracket's finished matches when a match starts and sends the stream overlay the round label and each player's match record (W-L) for its new second post-battle graphic; 0-0 when it cannot) | previous: 2026-11-03a | menu-cleanup-and-stream-flip (judge scorer: the ? report button and the dark mode toggle moved into the cog menu; the Reset-set button now reads "Set"; new cog menu button "Swap Stream Position" flips left and right on the stream overlay only, and the judge's own Swap button no longer touches the overlay) | previous: 2026-11-02a | overlay-set-winners (flag 1020: the overlay payload now lists who won each finished set, in order, so the stream overlay can colour set dot 1 for the set 1 winner) | previous: 2026-10-29d simple-match-history (post-game Match History defaults to names + "+points" with a check button for Full Stat View) | previous: 2026-10-29c confirm-names-black-crown (player names in black and a crown beside the winner on the tap-confirm screen) | previous: 2026-10-29b confirm-screen-scores (final match + per-set scores shown on the two-player tap-confirm screen) | previous: 2026-10-29a die-roll-wording (priority question now reads "Who Won the Die Roll?") | 2026-10-27a submit-check-and-notifications (flag 1017: confirm score with the bracket site, lock New Match until confirmed, escape button tells the TO) | previous: 2026-10-22b split-from-app.js (MatchScreen (the judge scoring screen) and its confirm window; code moved here unchanged)
+// NC BLAST judge-match.js | part 4 of 6 (load order is set in index.html) | last updated: 2026-12-25 | player-cards (flag 1041): the judge picks the player first, then scans; codes are random card codes instead of names | previous: 2026-12-23b | player-decks: mydeck.html now uses this same deck builder (props.solo, one deck, no check step) | previous: 2026-12-23 | player-decks (flag 1041): Scan player deck button on the Record decks screen | previous: 2026-11-11g | matchmason-events (flag 1038): MatchMason (matchmason.com) events work like WCB events - slug mm-<id>, final set scores only (judge side: match list, final-score send, labels) | retired flags 1013-1017 and 1036 (database sending, match timing, cloud error files, submit check + notifications, Next Action popup are now permanent; old code paths removed); 1033 folded into 1032 and 1037 into 1034 | previous: 2026-11-11e | retired flags 1008, 1009, 1011, 1020, 1022-1026, 1028-1030 (the stream overlay features are now permanent; old code paths removed) | previous: 2026-11-11d | new-part-requests (flag 1037: a New Part button at the end of every part list in the new deck builder (and under a search with no match); the judge types the name and waits while an organizer of the event adds or declines it in Org view > Notifications; once added it goes into the combo by itself) | previous: 2026-11-11c | deck-check-looks-good + own-buttons (deck builder check button says Looks Good and it and Show deck can be tapped right away; Own finish buttons say just Own, and on the new score pad the name and the +2/+3 sit side by side in bigger text) | previous: 2026-11-11b | next-action-popup (flag 1036, on by default: right after the judge submits, a "Next Action?" popup with New Match (main choice, waits for the bracket like the page button), Stay Here, and Finished this round. (only with a stream channel; starts the between-round standby slides)) | previous: 2026-11-11a | deck-order-redesign (flag 1035: the order screen call picks DeckOrderV2 from screens.js when the flag is on, and passes dark mode to it) | previous: 2026-11-10e | cx-picture-guide-new-parts (Picture guide lists Hurricane and Tread with the CXE blades, Tough with the over blades, Quell with the assist blades) | previous: 2026-11-10d | cxe-tag-dark-mode (flag 1034: the small CXE tag on the CX main blade buttons uses dark text in dark mode, it was white on near-white) | previous: 2026-11-10c | deck-builder-redesign (flag 1034, on by default: new Record decks screen from the teammate mock-up - deck always on screen, whole-combo search, ratchet grid, CX steps - then each player checks and confirms their own deck, with a hidden screen between them; Fast Blast uses it too; the old deck review and pickers stay as the flag-off path) | previous: 2026-11-10b | retired flags 1001-1006, 1012, 1027 (now permanent) | previous:2026-11-08c | score-pad-battle-screen (flag 1033, whole battle screen in the new layout, Own plus text in opponent colour) | previous: 2026-11-08a | score-pad-result-and-confirm (flag 1032, off by default: the Match result screen and the player tap-to-confirm screen get the new look from the Claude Design mock-up; drawing only, scoring and submitting are untouched) | previous: 2026-11-03d | graphic-pool-stage-1 (flag 1023: the judge app also sends the overlay the battle count of the match, whether the event is Swiss, and how many matches of this round have not started; it refreshes the bracket every 30 seconds during a match) | previous: 2026-11-03b | overlay-records (flag 1022: the judge app looks up the bracket's finished matches when a match starts and sends the stream overlay the round label and each player's match record (W-L) for its new second post-battle graphic; 0-0 when it cannot) | previous: 2026-11-03a | menu-cleanup-and-stream-flip (judge scorer: the ? report button and the dark mode toggle moved into the cog menu; the Reset-set button now reads "Set"; new cog menu button "Swap Stream Position" flips left and right on the stream overlay only, and the judge's own Swap button no longer touches the overlay) | previous: 2026-11-02a | overlay-set-winners (flag 1020: the overlay payload now lists who won each finished set, in order, so the stream overlay can colour set dot 1 for the set 1 winner) | previous: 2026-10-29d simple-match-history (post-game Match History defaults to names + "+points" with a check button for Full Stat View) | previous: 2026-10-29c confirm-names-black-crown (player names in black and a crown beside the winner on the tap-confirm screen) | previous: 2026-10-29b confirm-screen-scores (final match + per-set scores shown on the two-player tap-confirm screen) | previous: 2026-10-29a die-roll-wording (priority question now reads "Who Won the Die Roll?") | 2026-10-27a submit-check-and-notifications (flag 1017: confirm score with the bracket site, lock New Match until confirmed, escape button tells the TO) | previous: 2026-10-22b split-from-app.js (MatchScreen (the judge scoring screen) and its confirm window; code moved here unchanged)
 // FLAG 1020: who won each finished set, oldest first (0 = player 1, 1 = player 2), for the
 // stream overlay's set dots. Built from the per-set scores. Any win the scores don't list yet
 // (the set that was just won: its score is saved a moment after the overlay push) is added at
@@ -1189,19 +1189,25 @@ function ncbdbInitState(d1, d2, need) {
   };
 }
 
-// FLAG 1041: player decks. The player page (mydeck.html) shows a QR code holding only the player's name;
-// scanning it here fetches the deck they saved and fills their side.
-const ncbDeckNameKey = n => String(n || "").normalize("NFC").trim().replace(/\s+/g, " ").toLowerCase();
-function ncbDeckNameFromQr(text) {
-  const m = String(text || "").match(/\/mydeck(?:\.html)?\?(?:[^#]*&)?u=([^&#]+)/);
-  if (!m) return "";
-  try { return decodeURIComponent(m[1]).trim(); } catch (e) { return ""; }
+// FLAG 1041: player cards. A player's QR code holds only their card code, which never changes; scanning it here
+// fetches the latest deck they saved. The judge picks the player before the camera opens.
+function ncbCardFromQr(text) {
+  const m = String(text || "").match(/\/mydeck(?:\.html)?\?(?:[^#]*&)?c=([A-Z2-9]{16})(?![A-Za-z0-9])/i);
+  return m ? m[1].toUpperCase() : "";
+}
+function ncbAgo(ms) {
+  const min = Math.max(0, Math.round((Date.now() - ms) / 60000));
+  if (min < 1) return "just now";
+  if (min < 60) return `${min} min ago`;
+  if (min < 1440) return `${Math.round(min / 60)} hr ago`;
+  const d = Math.round(min / 1440);
+  return `${d} day${d === 1 ? "" : "s"} ago`;
 }
 // Camera window that reads one player deck QR code. Turns the camera off when it closes.
-function NcbDeckScanner({ onFound, onClose }) {
+function NcbDeckScanner({ player, onFound, onClose }) {
   const h = React.createElement;
   const videoRef = useRef(null);
-  const [msg, setMsg] = useState("Point the camera at the player's deck QR code.");
+  const [msg, setMsg] = useState("Point the camera at the QR code on their card.");
   const found = useRef(onFound);
   found.current = onFound;
   useEffect(() => {
@@ -1218,10 +1224,10 @@ function NcbDeckScanner({ onFound, onClose }) {
       let code = null;
       try { code = jsQR(ctx.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height); } catch (e) { return; }
       if (!code || !code.data) return;
-      const name = ncbDeckNameFromQr(code.data);
-      if (!name) { setMsg("That is not a player deck QR code."); return; }
+      const card = ncbCardFromQr(code.data);
+      if (!card) { setMsg(/\/mydeck\?u=/.test(code.data) ? "That is an old code. The player needs to make a new card." : "That is not a player deck QR code."); return; }
       stopped = true;
-      found.current(name);
+      found.current(card);
     };
     (async () => {
       try {
@@ -1241,7 +1247,8 @@ function NcbDeckScanner({ onFound, onClose }) {
       if (stream) stream.getTracks().forEach(t => t.stop());
     };
   }, []);
-  return h("div", { style: NCB_DECK_OVERLAY },
+  return h("div", { style: NCB_DECK_OVERLAY, role: "dialog", "aria-label": `Scan ${player}'s card` },
+    h("div", { style: { color: "#fff", fontSize: 20, fontWeight: 800, textAlign: "center" } }, `Scanning for ${player}`),
     h("video", { ref: videoRef, playsInline: true, muted: true, style: { width: "100%", maxWidth: 420, maxHeight: "60vh", borderRadius: 16, background: "#000" } }),
     h("div", { role: "status", style: { color: "#fff", fontWeight: 700, textAlign: "center" } }, msg),
     h("button", { type: "button", onClick: onClose, style: NCB_DECK_BTN }, "Cancel"));
@@ -1383,25 +1390,33 @@ function DeckBuilderV2(props) {
   }
 
   /* ---------- FLAG 1041: scan a player's saved deck ---------- */
-  const [scanOpen, setScanOpen] = useState(false);
-  const [scanned, setScanned] = useState(null); // { name, combos } waiting to be put on a side
-  async function loadSavedDeck(name) {
-    setScanOpen(false);
-    notify(`Getting ${name}'s deck…`, "info");
+  const [scanFor, setScanFor] = useState(null); // 0 or 1 while the camera is open for that player
+  const [scanned, setScanned] = useState(null); // { i, combos, extra, warn } ready to go on side i
+  const scannedCards = useRef(["", ""]); // which card filled each side
+  async function loadCard(i, card) {
+    setScanFor(null);
+    notify(`Getting ${P[i].name}'s deck…`, "info");
     try {
-      const res = await fetch(`${OVERLAY_WORKER}/mydeck?u=${encodeURIComponent(name)}`, { cache: "no-store", signal: AbortSignal.timeout(8000) });
+      const res = await fetch(`${OVERLAY_WORKER}/card/deck?id=${card}`, { cache: "no-store", signal: AbortSignal.timeout(8000) });
       const data = await res.json();
+      if (res.status === 404) return notify("That card is not in the system. The player needs to make a new one.", "warn");
       if (!res.ok || !data.ok) throw new Error();
-      if (!data.deck) return notify(`${name} has no saved deck yet.`, "warn");
-      clearNotice();
-      setScanned({ name, combos: data.deck.combos || [] });
+      if (!data.combos.some(c => c.blade || c.ratchet || c.bit)) return notify("That card has no saved deck yet.", "warn");
+      const same = scannedCards.current[ncbdbOther(i)] === card;
+      scannedCards.current[i] = card;
+      setScanned({ i, combos: data.combos, warn: same, extra: ` Last edited ${ncbAgo(data.updatedAt)}.` + (same ? ` Same card as ${P[ncbdbOther(i)].name}: check whose it is.` : "") });
     } catch (e) {
       notify("Could not get that deck. Check the connection and scan again.", "warn");
     }
   }
-  // Fill one side with the scanned deck. Parts that break the repeat rule are left for the judge to pick.
-  function importDeck(i, combos) {
+  // Applied on the next draw, so anything tapped while the deck was loading is kept.
+  useEffect(() => {
+    if (!scanned) return;
     setScanned(null);
+    importDeck(scanned.i, scanned.combos, scanned.extra, scanned.warn);
+  }, [scanned]);
+  // Fill one side with the scanned deck. Parts that break the repeat rule are left for the judge to pick.
+  function importDeck(i, combos, extra, warn) {
     act(S => {
       const nd = ncbdbClone(S.decks), deck = [emptyCombo(), emptyCombo(), emptyCombo()];
       let skipped = 0;
@@ -1417,16 +1432,10 @@ function DeckBuilderV2(props) {
       nd[i] = deck;
       S.fix = null;
       buzz(15);
-      commit(S, nd, i, skipped ? `${P[i].name}'s deck loaded. ${skipped} combo${skipped > 1 ? "s" : ""} repeated a part and was left out.` : `${P[i].name}'s deck loaded.`);
+      commit(S, nd, i);
+      notify(skipped ? `${P[i].name}'s deck loaded. ${skipped} combo${skipped > 1 ? "s" : ""} repeated a part and was left out.${extra}` : `${P[i].name}'s deck loaded.${extra}`, skipped || warn ? "warn" : "ok");
     });
   }
-  // A name that matches a player goes straight to that side; otherwise the judge is asked.
-  useEffect(() => {
-    if (!scanned) return;
-    const i = [0, 1].find(n => ncbDeckNameKey(P[n].name) === ncbDeckNameKey(scanned.name));
-    if (i !== undefined) importDeck(i, scanned.combos);
-  }, [scanned]);
-  const askSide = scanned && ![0, 1].some(n => ncbDeckNameKey(P[n].name) === ncbDeckNameKey(scanned.name));
 
   /* ---------- Actions ----------
      Each action works on a copy S of the screen state plus S.decks, the same way the mock-up
@@ -2465,7 +2474,10 @@ function DeckBuilderV2(props) {
       h("main", { className: "main" },
         h("div", { className: "tabs", ref: R.tabs, hidden: !!solo || !(building && !ck) || fsPick }, !solo && building && !ck && !fsPick ? tabsEl() : null),
         h("div", { className: "deck", ref: R.deck, hidden: !building || fsPick }, building && !fsPick ? deckEl() : null,
-          ff(1041) && !solo && building && !ck && !fsPick ? h("button", { className: "link-btn", type: "button", style: { margin: "6px auto 0", display: "flex" }, onClick: tap("scan-deck", () => setScanOpen(true)) }, "\uD83D\uDCF7 Scan player deck") : null),
+          ff(1041) && !solo && building && !ck && !fsPick ? h("div", { style: { display: "flex", gap: 8, marginTop: 8 } },
+            [0, 1].map(i => h("button", { key: i, type: "button", "aria-label": `Scan ${P[i].name}'s card`,
+              style: { flex: "1 1 0", minWidth: 0, minHeight: 44, padding: "8px 10px", borderRadius: 10, border: `1.5px solid ${P[i].color}`, background: "transparent", color: "inherit", font: "inherit", fontSize: 14, fontWeight: 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", cursor: "pointer" },
+              onClick: tap("scan-" + i, () => setScanFor(i)) }, `\uD83D\uDCF7 Scan ${P[i].name}`))) : null),
         h("div", { className: "field", ref: R.field, hidden: !a },
           fsPick ? fsHeadEl() : null,
           h("div", { className: "prompt", ref: R.prompt, tabIndex: -1 }, promptEl),
@@ -2503,11 +2515,7 @@ function DeckBuilderV2(props) {
       docked ? h("footer", { className: "dock", ref: R.dock }, dockEl()) : null,
       h("div", { className: "sr-only", "aria-live": "polite" }, say),
       req && req.phase !== "added" && building ? reqSheet() : null),
-    scanOpen ? h(NcbDeckScanner, { onFound: loadSavedDeck, onClose: () => setScanOpen(false) }) : null,
-    askSide ? h("div", { style: NCB_DECK_OVERLAY, role: "dialog", "aria-label": "Choose player" },
-      h("div", { style: { color: "#fff", fontWeight: 800, textAlign: "center" } }, `"${scanned.name}" doesn't match either name. Whose deck is this?`),
-      [0, 1].map(i => h("button", { key: i, type: "button", style: NCB_DECK_BTN, onClick: () => importDeck(i, scanned.combos) }, P[i].name)),
-      h("button", { type: "button", style: Object.assign({}, NCB_DECK_BTN, { background: "transparent", color: "#fff" }), onClick: () => setScanned(null) }, "Cancel")) : null);
+    scanFor !== null ? h(NcbDeckScanner, { player: P[scanFor].name, onFound: card => loadCard(scanFor, card), onClose: () => setScanFor(null) }) : null);
 }
 
 function MatchScreen({

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- NC BLAST mydeck.html | last updated: 2026-12-23b | player-decks (flag 1041): players build one deck with the SAME deck builder judges use (DeckBuilderV2 in judge-match.js, solo mode) and get a QR code the judge scans. -->
+<!-- NC BLAST mydeck.html | last updated: 2026-12-25 | player-decks (flag 1041): players build one deck with the SAME deck builder judges use (DeckBuilderV2 in judge-match.js, solo mode) and get a QR code the judge scans. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -63,8 +63,21 @@
   .pg input,.pg button{width:100%;font:inherit;font-size:16px;padding:13px 12px;border-radius:12px;border:1px solid var(--border2);background:var(--surface2);color:var(--text-primary);}
   .pg button{font-weight:800;cursor:pointer;}
   .pg button.main{background:#2563EB;border-color:#2563EB;color:#fff;}
-  .qrbox{align-self:center;background:#fff;padding:14px;border-radius:14px;}
-  .qrbox img,.qrbox canvas{max-width:100%;}
+  .pg h2{font-size:18px;}
+  .pg p.bad{color:#B91C1C;font-weight:700;}
+  body.dark .pg p.bad{color:#FCA5A5;}
+  .pg .warn{background:#FEF3C7;border:1px solid #F59E0B;border-radius:12px;padding:12px;color:#78350F;}
+  .pg .warn p{color:#78350F;}
+  .stack{display:flex;flex-direction:column;gap:12px;}
+  .pg .pin{text-align:center;font-size:22px;font-weight:800;letter-spacing:4px;}
+  .pg .pin::placeholder{font-size:16px;font-weight:500;letter-spacing:0;}
+  .pg button:disabled{opacity:.55;}
+  .pg a.btn{display:block;text-align:center;text-decoration:none;font-weight:800;padding:13px 12px;border-radius:12px;background:#2563EB;color:#fff;}
+  .pg button.quiet{display:block;background:none;border:none;color:var(--text-muted);font-weight:600;font-size:14px;text-decoration:underline;}
+  .pg .combo{font-weight:700;font-size:16px;}
+  .pg .qr{width:100%;max-width:300px;align-self:center;border-radius:14px;}
+  .tabs2{display:flex;gap:8px;}
+  .pg .tabs2 button.on{background:#2563EB;border-color:#2563EB;color:#fff;}
   .retry{position:fixed;left:12px;right:12px;bottom:12px;z-index:60;padding:14px;border:none;border-radius:12px;background:#B91C1C;color:#fff;font:800 15px 'Outfit',sans-serif;}
 </style>
 </head>
