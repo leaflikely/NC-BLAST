@@ -4,7 +4,7 @@
 // Safari can clear anything a page saves by itself after a week without a visit.
 const WORKER = "https://challonge-proxy.danny61734.workers.dev";
 const COOKIE = "__Host-ncbcard";
-const ROUTES = { create: "POST", mine: "GET", open: "GET", save: "POST", pin: "POST", unlock: "POST", claim: "POST", design: "GET POST" };
+const ROUTES = { create: "POST", mine: "GET", open: "GET", save: "POST", pin: "POST", unlock: "POST", claim: "POST", design: "GET POST", image: "GET POST" };
 
 function reply(data, status, extra) {
   return new Response(JSON.stringify(data), { status, headers: Object.assign({ "Content-Type": "application/json", "Cache-Control": "no-store" }, extra) });

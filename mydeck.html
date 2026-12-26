@@ -80,7 +80,18 @@
   .pg .tabs2 button.on{background:#2563EB;border-color:#2563EB;color:#fff;}
   .pg .tabs2 button{padding:12px 4px;font-size:15px;min-width:0;}
   .peek{position:sticky;top:-24px;z-index:2;margin:-16px -16px 0;padding:12px;text-align:center;background:var(--surface);border-bottom:1px solid var(--border);border-radius:16px 16px 0 0;}
-  .peek canvas{height:min(42vh,360px);border-radius:10px;box-shadow:0 2px 10px var(--shadow);}
+  .peek canvas{height:min(46vh,440px);border-radius:10px;box-shadow:0 2px 10px var(--shadow);touch-action:none;cursor:grab;}
+  .status2{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .pg .status2 button{width:auto;padding:8px 14px;font-size:14px;}
+  .parts{display:flex;flex-wrap:wrap;gap:8px;}
+  .pg .parts button{width:auto;flex:1 1 auto;padding:10px 12px;font-size:14px;}
+  .pg .parts button.on,.pg .fonts button.on{background:#2563EB;border-color:#2563EB;color:#fff;}
+  .fonts{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .pg .fonts button{padding:10px 4px;font-size:15px;min-width:0;overflow:hidden;white-space:nowrap;}
+  .bgs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;}
+  .pg .bgs button{min-width:0;padding:4px 2px;font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:4px;}
+  .pg .bgs button canvas{width:100%;max-width:52px;border-radius:5px;}
+  .pg .bgs button.sel{outline:3px solid #2563EB;outline-offset:1px;}
   .opt{display:flex;flex-direction:column;gap:6px;font-size:14px;}
   .pg input[type=range]{padding:0;height:32px;accent-color:#2563EB;}
   .pg input[type=color]{padding:4px;height:46px;cursor:pointer;}
