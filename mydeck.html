@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- NC BLAST mydeck.html | last updated: 2026-12-25 | player-decks (flag 1041): players build one deck with the SAME deck builder judges use (DeckBuilderV2 in judge-match.js, solo mode) and get a QR code the judge scans. -->
+<!-- NC BLAST mydeck.html | last updated: 2026-12-26 | player-decks (flag 1041): players build one deck with the SAME deck builder judges use (DeckBuilderV2 in judge-match.js, solo mode) and get a QR code the judge scans. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -78,6 +78,15 @@
   .pg .qr{width:100%;max-width:300px;align-self:center;border-radius:14px;}
   .tabs2{display:flex;gap:8px;}
   .pg .tabs2 button.on{background:#2563EB;border-color:#2563EB;color:#fff;}
+  .pg .tabs2 button{padding:12px 4px;font-size:15px;min-width:0;}
+  .peek{position:sticky;top:-24px;z-index:2;margin:-16px -16px 0;padding:12px;text-align:center;background:var(--surface);border-bottom:1px solid var(--border);border-radius:16px 16px 0 0;}
+  .peek canvas{height:min(42vh,360px);border-radius:10px;box-shadow:0 2px 10px var(--shadow);}
+  .opt{display:flex;flex-direction:column;gap:6px;font-size:14px;}
+  .pg input[type=range]{padding:0;height:32px;accent-color:#2563EB;}
+  .pg input[type=color]{padding:4px;height:46px;cursor:pointer;}
+  .swatches{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;}
+  .pg .swatches button{padding:0;aspect-ratio:1;min-width:0;border-radius:10px;}
+  .pg .swatches button.sel{outline:3px solid #2563EB;outline-offset:2px;}
   .retry{position:fixed;left:12px;right:12px;bottom:12px;z-index:60;padding:14px;border:none;border-radius:12px;background:#B91C1C;color:#fff;font:800 15px 'Outfit',sans-serif;}
 </style>
 </head>
@@ -90,6 +99,7 @@
 <script src="/core.js"></script>
 <script src="/judge-match.js"></script>
 <script src="/vendor/qrcode.min.js"></script>
+<script src="/mydeck-card.js"></script>
 <script src="/mydeck.js"></script>
 </body>
 </html>

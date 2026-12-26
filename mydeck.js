@@ -1,4 +1,4 @@
-// NC BLAST mydeck.js | last updated: 2026-12-25 | player cards (flag 1041): each deck has a random card code (in the QR) that never
+// NC BLAST mydeck.js | last updated: 2026-12-26 | Player card tab added (mydeck-card.js) | player cards (flag 1041): each deck has a random card code (in the QR) that never
 // changes. Only a remembered phone, or a phone that types the card's optional 4-digit PIN, can open it. Requests go to
 // /api/card (functions/api/card), which keeps this phone's secret. The builder itself is DeckBuilderV2 in judge-match.js - change it there.
 (function () {
@@ -45,20 +45,28 @@
   }
 
   // One picture for the screen and the download: large, with the white border scanners need.
-  function qrPicture(text) {
+  function qrCanvas(text) {
     const box = document.createElement("div");
-    new QRCode(box, { text, width: 960, height: 960, correctLevel: QRCode.CorrectLevel.Q });
+    new QRCode(box, { text, width: 960, height: 960, correctLevel: QRCode.CorrectLevel.M });
+    return box.querySelector("canvas");
+  }
+  function qrPicture(text) {
     const out = document.createElement("canvas");
     out.width = out.height = 1200;
     const x = out.getContext("2d");
     x.fillStyle = "#fff";
     x.fillRect(0, 0, 1200, 1200);
-    x.drawImage(box.querySelector("canvas"), 120, 120, 960, 960);
+    x.drawImage(qrCanvas(text), 120, 120, 960, 960);
     return out.toDataURL("image/png");
   }
   function Qr({ text, alt }) {
     const src = useMemo(() => qrPicture(text), [text]);
     return h("img", { className: "qr", src, alt });
+  }
+
+  function CardTab({ id }) {
+    const qr = useMemo(() => qrCanvas(cardUrl(id)), [id]);
+    return h(window.NcbPlayerCard, { id, qr, api });
   }
 
   function PinForm({ label, onSend, children }) {
@@ -268,17 +276,18 @@
     if (screen === "home") {
       const tabBtn = (k, label) => h("button", { type: "button", role: "tab", "aria-selected": tab === k, className: tab === k ? "on" : "", onClick: () => setTab(k) }, label);
       return page(
-        h("div", { className: "tabs2", role: "tablist" }, tabBtn("deck", "Deck"), tabBtn("qr", "QR code")),
+        h("div", { className: "tabs2", role: "tablist" }, tabBtn("deck", "Deck"), tabBtn("qr", "QR code"), tabBtn("card", "Player card")),
         tab === "deck" ? h("div", { className: "card" },
           h("p", { role: "status" }, deck.every(comboReady) ? `Deck complete \u00b7 ${status}` : `Deck not finished \u00b7 ${status}`),
           deck.map((c, i) => h("div", { key: i, className: "combo" }, `${i + 1}. ${comboText(c)}`)),
           h("button", { className: "main", type: "button", onClick: () => { setSt(null); setScreen("build"); loadParts(); } }, "Edit my deck"))
+        : tab === "card" ? h(CardTab, { key: id, id })
         : h("div", { className: "card" },
           h(Qr, { text: cardUrl(id), alt: "Your deck QR code" }),
           h("p", null, "This code never changes, so you can print it. It always gives the judge your latest saved deck."),
           h("a", { className: "btn main", href: qrPicture(cardUrl(id)), download: "blast-deck-qr.png" }, "Download QR code"),
           h("p", null, "If the button does nothing, press and hold the code to save it.")),
-        h("div", { className: "card" },
+        tab === "card" ? null : h("div", { className: "card" },
           h("b", null, hasPin ? "PIN is on" : "PIN is off"),
           h("p", null, hasPin ? "Any phone can open your deck by scanning your card and typing your PIN." : "Only this phone can open your deck. " + privateHint),
           pinOpen ? h(PinForm, { label: hasPin ? "Save new PIN" : "Set PIN", onSend: setPin },
