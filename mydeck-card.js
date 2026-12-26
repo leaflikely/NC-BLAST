@@ -9,20 +9,16 @@
     ["Midnight", "#0F172A", "#F97316"], ["Royal", "#1E3A8A", "#FACC15"], ["Crimson", "#7F1D1D", "#FCD34D"], ["Forest", "#14532D", "#A3E635"],
     ["Violet", "#4C1D95", "#22D3EE"], ["Steel", "#334155", "#38BDF8"], ["Snow", "#F8FAFC", "#DC2626"], ["Black", "#0A0A0A", "#E5E7EB"]
   ];
-  const START = { name: "", line: "", bg: "#0F172A", accent: "#F97316", pattern: "rings", photoFit: "frame", zoom: 1, px: 0.5, py: 0.5, qr: "right" };
-  const CHOICES = {
-    pattern: [["rings", "Rings"], ["burst", "Burst"], ["stripes", "Stripes"], ["plain", "Plain"]],
-    photoFit: [["frame", "In the frame"], ["full", "Whole card"]],
-    qr: [["left", "Left"], ["center", "Center"], ["right", "Right"]]
-  };
+  // zoom 1 fits the image in the open space above the code; px and py are where its middle sits on the card.
+  const START = { name: "", bg: "#0F172A", accent: "#F97316", pattern: "rings", zoom: 1, px: 0.5, py: 0.19 };
+  const CHOICES = { pattern: [["rings", "Rings"], ["burst", "Burst"], ["stripes", "Stripes"], ["plain", "Plain"]] };
   // Keep only known settings, so an old or odd save can never break the page.
   function tidy(d) {
     const o = Object.assign({}, START), s = d && typeof d === "object" ? d : {};
     if (typeof s.name === "string") o.name = s.name.slice(0, 30);
-    if (typeof s.line === "string") o.line = s.line.slice(0, 40);
     for (const k of ["bg", "accent"]) if (/^#[0-9a-f]{6}$/i.test(s[k])) o[k] = s[k];
     for (const k of Object.keys(CHOICES)) if (CHOICES[k].some(c => c[0] === s[k])) o[k] = s[k];
-    if (s.zoom >= 1 && s.zoom <= 3) o.zoom = +s.zoom;
+    if (s.zoom >= 0.3 && s.zoom <= 4) o.zoom = +s.zoom;
     for (const k of ["px", "py"]) if (s[k] >= 0 && s[k] <= 1) o[k] = +s[k];
     return o;
   }
@@ -59,76 +55,55 @@
     }
     x.restore();
   }
-  function cover(x, img, X, Y, w, ht, d) {
-    const k = Math.max(w / img.width, ht / img.height) * d.zoom, iw = img.width * k, ih = img.height * k;
-    x.drawImage(img, X - (iw - w) * d.px, Y - (ih - ht) * d.py, iw, ih);
-  }
-  function text(x, s, X, Y, max, size, weight) {
-    do { x.font = `${weight} ${size}px Outfit, system-ui, sans-serif`; size -= 4; } while (size > 40 && x.measureText(s).width > max);
-    x.fillText(s, X, Y);
-  }
-  // hint: show faded sample words for empty fields (preview only, never in the download).
+  // Only three things go on a card: the image, the QR code and the name.
+  // hint: show faded sample words for what is still empty (preview only, never in the download).
   function draw(cv, d, img, qr, hint) {
-    const x = cv.getContext("2d");
+    const x = cv.getContext("2d"), S = 740, qx = (W - S) / 2, qy = 800;
     x.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
-    const full = img && d.photoFit === "full";
     const g = x.createLinearGradient(0, 0, W * 0.4, H);
     g.addColorStop(0, d.bg); g.addColorStop(1, shade(d.bg, 0.72));
     x.fillStyle = g; x.fillRect(0, 0, W, H);
-    pattern(x, d.pattern, d.accent, W / 2, 620);
-    if (full) {
-      cover(x, img, 0, 0, W, H, d);
-      const f = x.createLinearGradient(0, 760, 0, H);
-      f.addColorStop(0, alpha(d.bg, 0)); f.addColorStop(0.4, alpha(d.bg, 0.86)); f.addColorStop(1, d.bg);
-      x.fillStyle = f; x.fillRect(0, 760, W, H - 760);
-    } else {
-      x.save(); box(x, 120, 120, W - 240, 1000, 60); x.clip();
-      if (img) cover(x, img, 120, 120, W - 240, 1000, d);
-      else {
-        x.fillStyle = shade(d.bg, isLight(d.bg) ? 0.92 : 0.6); x.fillRect(120, 120, W - 240, 1000);
-        pattern(x, d.pattern === "plain" ? "rings" : d.pattern, d.accent, W / 2, 620);
-        x.fillStyle = d.accent; x.textAlign = "center"; x.textBaseline = "middle";
-        text(x, ([...d.name.trim()][0] || "?").toUpperCase(), W / 2, 645, 900, 600, 900);
-      }
-      x.restore();
-      x.lineWidth = 16; x.strokeStyle = d.accent; box(x, 120, 120, W - 240, 1000, 60); x.stroke();
-    }
-    const ink = isLight(shade(d.bg, 0.85)) ? "#0F172A" : "#FFFFFF";
-    x.textAlign = "left"; x.textBaseline = "alphabetic"; x.fillStyle = ink;
-    const words = (s, sample, ...at) => { const v = s.trim(); if (!v && !hint) return; x.globalAlpha = v ? 1 : 0.4; text(x, v || sample, ...at); x.globalAlpha = 1; };
-    words(d.name, "Your name", 120, 1300, W - 240, 165, 900);
-    words(d.line, "Team, city or motto", 124, 1392, W - 248, 72, 600);
-    x.fillStyle = d.accent; x.fillRect(120, 1430, W - 240, 10);
-
-    // The QR always sits on its own white panel, on top of everything, so no design can make it unscannable.
-    const S = 540, qy = 1480, qx = d.qr === "left" ? 120 : d.qr === "center" ? (W - S) / 2 : W - 120 - S;
-    x.fillStyle = "#fff"; box(x, qx, qy, S, S, 36); x.fill();
+    pattern(x, d.pattern, d.accent, W / 2, qy + S / 2);
     x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high";
-    x.drawImage(qr, qx + 52, qy + 52, S - 104, S - 104);
-    x.fillStyle = ink;
-    if (d.qr === "center") {
-      x.textAlign = "center";
-      x.font = "900 62px Outfit, system-ui, sans-serif"; x.fillText("NC", 300, 1740); x.fillText("BLAST", 300, 1805);
-      x.font = "600 46px Outfit, system-ui, sans-serif"; x.fillText("Judges:", W - 300, 1740); x.fillText("scan for deck", W - 300, 1800);
-    } else {
-      const right = d.qr === "left", tx = right ? W - 120 : 120;
-      x.textAlign = right ? "right" : "left";
-      x.font = "900 100px Outfit, system-ui, sans-serif"; x.fillText("NC BLAST", tx, 1745);
-      x.font = "600 54px Outfit, system-ui, sans-serif"; x.fillText("Judges: scan for deck", tx, 1825);
+    const ink = isLight(shade(d.bg, 0.85)) ? "#0F172A" : "#FFFFFF";
+    x.textAlign = "center"; x.textBaseline = "alphabetic"; x.lineJoin = "round";
+    if (img) {
+      const k = Math.min(1260 / img.width, 660 / img.height) * d.zoom, w = img.width * k, ht = img.height * k;
+      x.drawImage(img, W * d.px - w / 2, H * d.py - ht / 2, w, ht);
+    } else if (hint) {
+      x.fillStyle = ink; x.globalAlpha = 0.35; x.font = "600 84px Outfit, system-ui, sans-serif"; x.fillText("Your image", W / 2, 430); x.globalAlpha = 1;
     }
+    // The code always sits on its own white square, on top of everything, so no design can make it unscannable.
+    x.fillStyle = "#fff"; box(x, qx, qy, S, S, 44); x.fill();
+    x.drawImage(qr, qx + 72, qy + 72, S - 144, S - 144);
+    const name = d.name.trim();
+    if (!name && !hint) return;
+    let size = 200;
+    do { x.font = `900 ${size}px Outfit, system-ui, sans-serif`; size -= 4; } while (size > 40 && x.measureText(name || "Your name").width > W - 300);
+    x.globalAlpha = name ? 1 : 0.35;
+    if (img && name) { x.strokeStyle = d.bg; x.lineWidth = 26; x.strokeText(name, W / 2, 1800); } // stays readable over a large image
+    x.fillStyle = ink; x.fillText(name || "Your name", W / 2, 1800);
+    x.globalAlpha = 1;
   }
 
   const toImage = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error("That picture could not be opened. Try a JPG or PNG.")); i.src = src; });
-  // Shrink a photo before saving it. This also drops hidden details such as where it was taken.
+  // Shrink an image before saving it. This also drops hidden details such as where a photo was taken.
+  // See-through images (logos, cutouts) stay see-through.
   async function shrink(file) {
     const url = URL.createObjectURL(file);
     try {
-      const img = await toImage(url), k = Math.min(1, 1500 / Math.max(img.width, img.height));
-      const c = document.createElement("canvas");
-      c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
-      const x = c.getContext("2d");
-      x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
-      for (const q of [0.85, 0.7, 0.55, 0.4]) { const s = c.toDataURL("image/jpeg", q); if (s.length < 690000) return s; }
+      const img = await toImage(url);
+      const size = max => {
+        const k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        return c;
+      };
+      const small = size(200), px = small.getContext("2d").getImageData(0, 0, small.width, small.height).data;
+      let clear = false;
+      for (let i = 3; i < px.length; i += 4) if (px[i] < 250) { clear = true; break; }
+      if (clear) for (const max of [1500, 1200, 900, 700, 500, 350]) { const s = size(max).toDataURL("image/png"); if (s.length < 690000) return s; }
+      else { const c = size(1500); for (const q of [0.85, 0.7, 0.55, 0.4]) { const s = c.toDataURL("image/jpeg", q); if (s.length < 690000) return s; } }
       throw new Error("That picture is too large. Try a smaller one.");
     } finally { URL.revokeObjectURL(url); }
   }
@@ -193,15 +168,15 @@
       const file = e.target.files && e.target.files[0];
       e.target.value = "";
       if (!file) return;
-      setMsg("Adding your photo\u2026");
-      try { m.photo = await shrink(file); m.design = Object.assign({}, m.design, { zoom: 1, px: 0.5, py: 0.5 }); setMsg(""); changed(); } catch (er) { setMsg(er.message); }
+      setMsg("Adding your image\u2026");
+      try { m.photo = await shrink(file); m.design = Object.assign({}, m.design, { zoom: 1, px: START.px, py: START.py }); setMsg(""); changed(); } catch (er) { setMsg(er.message); }
     }
     function download() {
       const c = document.createElement("canvas");
       c.width = W; c.height = H;
       draw(c, d, img, qr, false);
       c.toBlob(b => {
-        if (!b) return setMsg("The card could not be made. Try a smaller photo.");
+        if (!b) return setMsg("The card could not be made. Try a smaller image.");
         const url = URL.createObjectURL(b), a = document.createElement("a");
         a.href = url; a.download = "blast-player-card.png";
         document.body.appendChild(a); a.click(); a.remove();
@@ -221,20 +196,17 @@
       m.status === "Not saved" ? h("button", { type: "button", onClick: () => push(m, api) }, "Not saved. Tap to try again") : h("p", { role: "status" }, m.status),
       msg ? h("p", { role: "alert" }, msg) : null,
       field("Name", "name", 30, "Your name"),
-      field("Line under your name", "line", 40, "Team, city or motto"),
       h("div", { className: "opt", role: "group", "aria-label": "Colors" }, h("b", null, "Colors"),
         h("div", { className: "swatches" }, PALETTES.map(([name, bg, accent]) => h("button", { key: name, type: "button", title: name, "aria-label": name, "aria-pressed": d.bg === bg && d.accent === accent, className: d.bg === bg && d.accent === accent ? "sel" : "", style: { background: `linear-gradient(135deg, ${bg} 0 55%, ${accent} 55%)` }, onClick: () => set({ bg, accent }) })))),
-      h("div", { style: { display: "flex", gap: 10 } }, color("Background", "bg"), color("Accent", "accent")),
+      h("div", { style: { display: "flex", gap: 10 } }, color("Background", "bg"), color("Pattern color", "accent")),
       choice("Pattern", "pattern"),
-      h("div", { className: "opt" }, h("b", null, "Photo"),
-        h("input", { ref: pick, type: "file", accept: "image/*", style: { display: "none" }, "aria-label": "Choose a photo", onChange: choose }),
-        h("div", { className: "tabs2" }, h("button", { type: "button", onClick: () => pick.current.click() }, m.photo ? "Change photo" : "Add a photo"),
+      h("div", { className: "opt" }, h("b", null, "Image"),
+        h("input", { ref: pick, type: "file", accept: "image/*", style: { display: "none" }, "aria-label": "Choose an image", onChange: choose }),
+        h("div", { className: "tabs2" }, h("button", { type: "button", onClick: () => pick.current.click() }, m.photo ? "Change image" : "Add an image"),
           m.photo ? h("button", { type: "button", onClick: () => { m.photo = null; changed(); } }, "Remove") : null)),
-      m.photo ? choice("Photo size", "photoFit") : null,
-      m.photo ? slider("Zoom", "zoom", 1, 3) : null,
+      m.photo ? slider("Image size", "zoom", 0.3, 4) : null,
       m.photo ? slider("Move left or right", "px", 0, 1) : null,
       m.photo ? slider("Move up or down", "py", 0, 1) : null,
-      choice("QR code position", "qr"),
       h("button", { className: "main", type: "button", onClick: download }, "Download card"),
       h("p", null, "Print it at 2.5 \u00d7 3.5 inches, the size of a trading card. Your combos are not on it."),
       out ? h("p", null, "Card not in your downloads? Press and hold the picture below to save it.") : null,
