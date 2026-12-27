@@ -1,0 +1,2 @@
+# Custom player page addresses (mydeck.js reads the name from the address)
+/p/* /mydeck 200

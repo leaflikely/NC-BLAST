@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- NC BLAST mydeck.html | last updated: 2026-12-26 | player-decks (flag 1041): players build one deck with the SAME deck builder judges use (DeckBuilderV2 in judge-match.js, solo mode) and get a QR code the judge scans. -->
+<!-- NC BLAST mydeck.html | last updated: 2026-12-27 | player-decks (flag 1041): players build one deck with the SAME deck builder judges use (DeckBuilderV2 in judge-match.js, solo mode) and get a QR code the judge scans. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -98,6 +98,10 @@
   .swatches{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;}
   .pg .swatches button{padding:0;aspect-ratio:1;min-width:0;border-radius:10px;}
   .pg .swatches button.sel{outline:3px solid #2563EB;outline-offset:2px;}
+  .addr{display:flex;align-items:center;border:1px solid var(--border2);border-radius:12px;background:var(--surface2);padding-left:12px;}
+  .addr span{color:var(--text-muted);font-size:14px;white-space:nowrap;}
+  .pg .addr input{border:none;background:none;padding-left:2px;min-width:0;flex:1;}
+  .addr:focus-within{outline:2px solid #2563EB;}
   .retry{position:fixed;left:12px;right:12px;bottom:12px;z-index:60;padding:14px;border:none;border-radius:12px;background:#B91C1C;color:#fff;font:800 15px 'Outfit',sans-serif;}
 </style>
 </head>
